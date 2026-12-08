@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STOQE PRO v12.1 | DEP2 · Bematech Manaus</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>STOQE PRO v18.0 Power BI & AI | DEP2 · Bematech Manaus</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -17,7 +17,7 @@
       --blue-500: #2563eb;
       --blue-50: #eff6ff;
       --teal-500: #0d9488;
-      --bg: #f4f7fb;
+      --bg: #eef2f6;
       --surface: #ffffff;
       --border: #e2e8f0;
       --text: #0f172a;
@@ -77,9 +77,10 @@
     .field { margin-bottom: 14px; position: relative; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
     .input {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
-      font-size: 13px; color: var(--text); background: #fff; transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%; min-height: 44px; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; color: var(--text); background: #fff; transition: border-color 0.15s, box-shadow 0.15s;
     }
+    input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--blue-600); vertical-align: middle; }
     .input:focus { outline: none; border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
     .input[readonly] { background: #f8fafc; color: #475569; }
 
@@ -99,7 +100,7 @@
     /* ================= BUTTONS ================= */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      min-height: 44px; padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
       border: 1px solid transparent; cursor: pointer; transition: all 0.15s; white-space: nowrap;
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -111,7 +112,7 @@
     .btn-success:hover:not(:disabled) { background: #166534; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-danger:hover:not(:disabled) { background: #b91c1c; }
-    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-sm { min-height: 38px; padding: 8px 14px; font-size: 12.5px; }
     .btn-block { width: 100%; padding: 11px 16px; font-size: 14px; }
 
     .error-box { background: var(--red-bg); color: var(--red-txt); padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
@@ -165,6 +166,24 @@
     @media (max-width: 1024px) { .kpi-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 640px) { .kpi-grid-6 { grid-template-columns: 1fr; } }
 
+
+    .pbi-hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .pbi-sub-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 1024px) { .pbi-sub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .pbi-hero-grid, .pbi-sub-grid { grid-template-columns: 1fr; } }
+    .pbi-hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #dbe2ea; border-left: 5px solid var(--blue-600);
+      border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .pbi-hero:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .pbi-hero.green { border-left-color: #16a34a; }
+    .pbi-hero-val { font-size: 30px; font-weight: 900; color: var(--navy-900); letter-spacing: -0.6px; margin: 4px 0; }
+    .delta-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .delta-pill.up { background: #dcfce7; color: #166534; }
+    .delta-pill.down { background: #fee2e2; color: #991b1b; }
+    .delta-pill.flat { background: #e2e8f0; color: #334155; }
     .kpi-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 16px 18px; box-shadow: var(--shadow-sm); cursor: pointer;
@@ -189,33 +208,62 @@
 
     /* ================= TOOLBARS & TABLES ================= */
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .search-input { flex: 1; min-width: 210px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
-    .select-sm { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff; color: var(--text); }
+    .search-input { flex: 1; min-width: 210px; min-height: 44px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
+    .select-sm { min-height: 44px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; background: #fff; color: var(--text); }
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .filter-pill {
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
-      font-size: 12px; font-weight: 600; color: #475569; cursor: pointer; transition: all 0.15s;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 12.5px; font-weight: 600; color: #475569; cursor: pointer; transition: all 0.15s;
     }
     .filter-pill:hover { border-color: var(--blue-500); color: var(--blue-600); }
     .filter-pill.active { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
 
     .table-wrap { overflow-x: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: var(--shadow-sm); }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table { border-collapse: collapse; }
     thead th {
-      position: sticky; top: 0; z-index: 5; background: #f1f5f9; color: var(--navy-900);
-      font-weight: 700; text-align: left; padding: 10px; border-bottom: 1px solid var(--border);
-      white-space: nowrap; font-size: 11.5px; letter-spacing: 0.2px;
+      position: sticky; top: 0; z-index: 5;
+      background: linear-gradient(180deg, #163366 0%, #0f2447 100%); color: #ffffff;
+      font-weight: 800; text-align: center !important; text-transform: uppercase;
+      padding: 11px 10px; border: 1px solid rgba(255,255,255,0.16);
+      white-space: nowrap; font-size: 11px; letter-spacing: 0.45px;
     }
     thead th.sortable { cursor: pointer; user-select: none; }
-    thead th.sortable:hover { background: #e2e8f0; }
-    tbody td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    thead th.sortable:hover { background: var(--navy-800); }
+    tbody td { padding: 10px 12px; border: 1px solid #e2e8f0; vertical-align: middle; line-height: 1.4; }
     tbody tr { transition: background-color 0.12s; }
-    tbody tr:hover { background: #f0f6ff; }
+    table:not(.sep-bordered):not(.con-grouped) tbody tr:nth-child(even) td { background: #f8fafc; }
+    tbody tr:hover td { background: #dbeafe !important; }
+    .copy-mini {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--muted); border-radius: 5px;
+      padding: 1px 5px; font-size: 10px; cursor: pointer; margin-left: 5px; vertical-align: middle;
+    }
+    .copy-mini:hover { border-color: var(--blue-600); color: var(--blue-600); }
+    .sec-title {
+      font-size: 13px; font-weight: 800; color: var(--navy-900); text-transform: uppercase;
+      letter-spacing: 0.5px; margin: 18px 0 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .sec-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .radar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 1024px) { .radar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .radar-grid { grid-template-columns: 1fr; } }
+    .radar-card {
+      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--blue-600);
+      border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .radar-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .radar-card.red { border-left-color: #dc2626; }
+    .radar-card.amber { border-left-color: #d97706; }
+    .radar-card.purple { border-left-color: #7c3aed; }
+    .radar-t { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .radar-v { font-size: 15px; font-weight: 800; color: var(--navy-900); margin-top: 3px; }
+    .radar-s { font-size: 11px; color: #475569; margin-top: 2px; }
     tbody tr.clickable { cursor: pointer; }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: nowrap; }
     .nw { white-space: nowrap; }
-    .desc-cell { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .desc-cell { max-width: 195px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge.green { background: var(--green-bg); color: var(--green-txt); }
@@ -247,6 +295,63 @@
     .pos-tile.disp { border-left: 4px solid #16a34a; }
     .pos-tile.ocup { border-left: 4px solid var(--blue-600); }
     .pos-code { font-size: 12px; font-weight: 700; color: var(--navy-900); }
+
+    .rack-aisle { margin-bottom: 16px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
+    .rack-aisle-head { font-size: 13px; font-weight: 800; color: var(--navy-900); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .rack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; align-items: stretch; }
+    .rack-col {
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 6px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .rack-col.zebra-a { background: #ffffff; }
+    .rack-col.zebra-b { background: #f1f5f9; }
+    .rack-col-head {
+      text-align: center; font-size: 11px; font-weight: 800; color: #ffffff;
+      background: var(--navy-900); border-radius: 5px; padding: 3px 6px; letter-spacing: 0.3px;
+    }
+    .col-filter-row th {
+      background: #e2e8f0 !important; color: var(--text) !important; padding: 5px 4px !important;
+      top: 37px !important; z-index: 4 !important; border: 1px solid #cbd5e1 !important;
+    }
+    .col-filter-in {
+      width: 100%; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px;
+      font-size: 11px; font-weight: 500; background: #fff; color: var(--text); text-transform: uppercase;
+    }
+    .col-filter-in:focus { outline: none; border-color: var(--blue-500); }
+    .cell-link { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+    .cell-link:hover { color: var(--blue-600) !important; }
+    .rack-levels { display: flex; flex-direction: column; gap: 5px; }
+    .pos-tile-mini {
+      border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; background: #fff;
+      cursor: pointer; transition: all 0.12s; position: relative;
+    }
+    .pos-tile-mini:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); border-color: var(--blue-500); }
+    .pos-tile-mini.disp { border-left: 4px solid #16a34a; background: #f0fdf4; }
+    .pos-tile-mini.ocup { border-left: 4px solid var(--blue-600); background: #fff; }
+
+    .pos-sym {
+      position: absolute; top: 4px; right: 6px; font-size: 11px; font-weight: 900; line-height: 1;
+    }
+    .pos-sym.ok { color: #16a34a; }
+    .pos-sym.div { color: #dc2626; }
+    .pos-sym.free { color: #16a34a; opacity: 0.75; }
+    .ai-btn {
+      background: linear-gradient(135deg, #0f2447 0%, #1d4ed8 60%, #0d9488 100%);
+      color: #fff; border: none; font-weight: 700;
+    }
+    .ai-btn:hover { opacity: 0.92; }
+    .ai-chip {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid #bfdbfe; background: var(--blue-50);
+      color: var(--navy-900); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .ai-chip:hover { background: #dbeafe; }
+    .ai-answer {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      font-size: 13px; line-height: 1.5; margin-top: 12px;
+    }
+    .div-dot {
+      position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #dc2626;
+    }
     .pos-stat { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 2px; }
 
     .split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
@@ -286,22 +391,16 @@
     body.view-table .mobile-cards { display: none !important; }
 
     .view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #f8fafc; flex-shrink: 0; }
-    .view-btn { border: none; background: transparent; padding: 6px 11px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .view-btn { border: none; background: transparent; min-height: 38px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
     .view-btn.active { background: var(--navy-900); color: #fff; }
 
-    table.sep-bordered { border-collapse: collapse; }
-    table.sep-bordered thead th {
-      background: var(--navy-900); color: #ffffff; border: 1px solid #1e3a8a;
-      font-size: 11px; letter-spacing: 0.4px; padding: 10px 11px;
-    }
-    table.sep-bordered thead th.sortable:hover { background: var(--navy-800); }
-    table.sep-bordered tbody td { border: 1px solid #cbd5e1; padding: 8px 11px; }
+    table.sep-bordered tbody td { border: 1px solid #cbd5e1; }
     tr.sep-grp-even td { background: #ffffff; }
     tr.sep-grp-odd td { background: #f1f5f9; }
     table.sep-bordered tbody tr:hover td { background: #dbeafe; }
 
     .scroll-top-btn {
-      position: fixed; bottom: 22px; left: 22px; z-index: 55;
+      position: fixed; bottom: 22px; right: 22px; z-index: 55;
       background: var(--navy-900); color: #fff; border: none; border-radius: 999px;
       padding: 10px 15px; font-size: 12px; font-weight: 700; cursor: pointer;
       box-shadow: var(--shadow-md); display: inline-flex; align-items: center; gap: 5px;
@@ -320,9 +419,14 @@
     .cmd-btn:hover { border-color: var(--blue-500); color: var(--navy-900); background: #fff; }
     .kbd { font-size: 10px; padding: 1px 6px; border-radius: 5px; background: #e2e8f0; color: #334155; font-family: monospace; }
 
+    .table-wrap { -webkit-overflow-scrolling: touch; }
+    .con-grouped { width: 100%; table-layout: auto; }
+    .con-grouped th:last-child, .con-grouped td:last-child { padding-right: 12px !important; white-space: nowrap; }
+
     @media (max-width: 1180px) {
-      .desc-cell { max-width: 170px; }
-      .mobile-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .desc-cell { max-width: 165px; }
+      .mobile-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
     }
     @media (max-width: 960px) {
       .charts-grid, .split-grid { grid-template-columns: 1fr; }
@@ -332,14 +436,22 @@
       .menu-toggle { display: inline-flex; }
       .desktop-collapse-btn { display: none; }
       .cmd-btn .kbd { display: none; }
+      .table-wrap { overflow-x: auto !important; -webkit-overflow-scrolling: touch; max-width: 100%; }
+      .table-wrap table { min-width: 780px; }
     }
     @media (max-width: 640px) {
       .content { padding: 12px; }
-      .topbar { padding: 10px 12px; flex-wrap: wrap; }
-      .mobile-cards { grid-template-columns: 1fr; }
-      .live-mat-grid { grid-template-columns: repeat(2, 1fr); }
-      .input, .search-input, .select-sm { font-size: 16px; min-height: 40px; }
-      .btn-sm { min-height: 36px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .card-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+      .mobile-cards { grid-template-columns: 1fr; gap: 10px; }
+      .live-mat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .input, .search-input, .select-sm { font-size: 16px; min-height: 42px; padding: 9px 12px; }
+      .btn, .btn-sm { min-height: 40px; padding: 8px 14px; }
+      .filter-pill { min-height: 36px; padding: 6px 12px; font-size: 12px; }
+      .con-search-bar { flex-direction: column; align-items: stretch; }
+      .con-search-bar .search-input { min-width: 0; width: 100%; }
+      .con-adv-panel .toolbar { display: grid; grid-template-columns: 1fr; gap: 8px; }
       .cmd-btn span:not(.kbd) { display: none; }
     }
 
@@ -357,6 +469,36 @@
       body, .app-shell, .main-col, .content { background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
       .table-wrap { max-height: none !important; overflow: visible !important; border: none !important; box-shadow: none !important; }
       .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+    }
+
+    /* ================= CONSULTAS COMPACT & FLOATING BULK BAR ================= */
+    .con-search-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .con-search-bar .search-input { flex: 1; min-width: 240px; }
+    .con-adv-panel {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .con-adv-panel .pill-row { margin-bottom: 10px; }
+    .con-adv-panel .toolbar { margin-bottom: 0; }
+    .con-filter-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: #2563eb; color: #fff; font-size: 10.5px; font-weight: 800; margin-left: 4px;
+    }
+    .con-grouped th { padding: 9px 10px !important; font-size: 11px !important; letter-spacing: 0.4px; }
+    .con-grouped td { padding: 9px 10px !important; font-size: 12.5px !important; line-height: 1.4 !important; }
+    .con-grouped .col-filter-row th { padding: 3px 4px !important; }
+    .con-grouped .col-filter-in { padding: 3px 5px !important; font-size: 10.5px !important; }
+    .con-grouped .badge { padding: 3px 8px !important; font-size: 11px !important; }
+    .con-float-bar {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 950;
+      background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 999px;
+      padding: 8px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.35); max-width: 94vw;
+    }
+    .con-float-bar strong { font-size: 12px; color: #e2e8f0; white-space: nowrap; }
+    @media (max-width: 640px) {
+      .con-float-bar { border-radius: 14px; justify-content: center; bottom: 12px; padding: 10px 12px; }
     }
   </style>
 </head>
@@ -394,7 +536,7 @@
         <div class="sidebar-logo">SP</div>
         <div>
           <div class="sidebar-title">STOQE PRO</div>
-          <div class="sidebar-sub">v12.1 · DEP2 Manaus</div>
+          <div class="sidebar-sub">v18.0 · Power BI & AI</div>
         </div>
       </div>
       <nav id="navList" class="nav-list"></nav>
@@ -417,6 +559,7 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <button id="aiOpenBtn" class="btn btn-sm ai-btn" type="button">✨ IA STOQE</button>
           <button id="cmdOpenBtn" class="cmd-btn" type="button" title="Busca rápida (Ctrl+K)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
             <span>Busca rápida</span>
@@ -431,7 +574,7 @@
       <main class="content">
         <!-- TAB: CENTRAL DE CONTROLE (ADMIN) -->
         <section id="tab-res" class="tab-panel hidden">
-          <div class="card" style="padding:12px 16px; margin-bottom:16px;">
+          <div class="card" style="padding:12px 16px; margin-bottom:14px;">
             <div class="toolbar" style="margin-bottom:0; justify-content:space-between;">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
                 <span style="font-size:12px; font-weight:700; color:var(--navy-900); white-space:nowrap;">Filtros:</span>
@@ -448,41 +591,60 @@
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
                 <input id="sapFileInput" type="file" accept=".xlsx,.xls" class="hidden" />
+                <button id="resExecExportBtn" class="btn btn-success btn-sm" type="button">Relatório Executivo</button>
                 <button id="importSapBtn" class="btn btn-outline btn-sm" type="button">Importar SAP (.xlsx)</button>
                 <button id="rebuildAnalisisBtn" class="btn btn-primary btn-sm" type="button">Recalcular Análise</button>
               </div>
             </div>
+            <div id="resActiveBanner" class="info-box hidden" style="margin-top:10px; margin-bottom:0;"></div>
           </div>
 
-          <div id="resKpis" class="kpi-grid-6"></div>
+          <div id="resKpis"></div>
 
+          <div class="sec-title">Radar de Prioridades do Dia</div>
+          <div id="resRadar" class="radar-grid"></div>
+
+          <div class="sec-title">1. Saúde &amp; Evolução do Estoque</div>
           <div class="charts-grid">
-            <div class="card" style="grid-column: 1 / -1;">
+            <div class="card">
               <div class="card-head">
                 <div>
-                  <div class="card-title">Evolução Diária do Depósito (HISTORICO_KPI)</div>
-                  <div class="card-sub">Acompanhamento de % Acuracidade e % Ocupação das Ruas ao longo dos dias</div>
+                  <div class="card-title">Evolução Diária (HISTORICO_KPI)</div>
+                  <div id="histSub" class="card-sub">Acuracidade (%) e Ocupação (%) ao longo dos dias</div>
                 </div>
+                <select id="histMetricSelect" class="select-sm" style="padding:5px 8px; font-size:12px;">
+                  <option value="PCT">% Acuracidade &amp; Ocupação</option>
+                  <option value="BRL">Impacto Faltas vs. Sobras (R$)</option>
+                </select>
               </div>
-              <div class="chart-box" style="height:240px;"><canvas id="chartHistorico"></canvas></div>
+              <div class="chart-box"><canvas id="chartHistorico"></canvas></div>
             </div>
             <div class="card">
               <div class="card-head">
                 <div>
                   <div class="card-title">Distribuição de Acuracidade</div>
-                  <div class="card-sub">Clique em uma fatia para segmentar</div>
+                  <div class="card-sub">Clique em uma fatia para segmentar o painel</div>
                 </div>
               </div>
               <div class="chart-box"><canvas id="chartStatus"></canvas></div>
             </div>
+          </div>
+
+          <div class="sec-title">2. Impacto Financeiro &amp; Equipe</div>
+          <div class="charts-grid">
             <div class="card">
               <div class="card-head">
                 <div>
-                  <div class="card-title">Top 10 Aplicações por Valor em Estoque (R$)</div>
-                  <div class="card-sub">Clique em uma barra para filtrar o painel</div>
+                  <div class="card-title">Top 10 Materiais por Impacto (R$)</div>
+                  <div class="card-sub">Clique em uma barra para ver detalhes e posições</div>
                 </div>
+                <select id="topDivTypeSelect" class="select-sm" style="padding:5px 8px; font-size:12px;">
+                  <option value="ALL">Todos (Faltas + Sobras)</option>
+                  <option value="FALTA">Somente Faltas</option>
+                  <option value="SOBRA">Somente Sobras</option>
+                </select>
               </div>
-              <div class="chart-box"><canvas id="chartAppVal"></canvas></div>
+              <div class="chart-box"><canvas id="chartTopDiv"></canvas></div>
             </div>
             <div class="card">
               <div class="card-head">
@@ -496,29 +658,51 @@
             <div class="card">
               <div class="card-head">
                 <div>
-                  <div class="card-title">Top 10 Materiais por Impacto Financeiro (R$)</div>
-                  <div class="card-sub">Clique em um material para ver detalhes</div>
+                  <div class="card-title">Top 10 Aplicações por Valor em Estoque (R$)</div>
+                  <div class="card-sub">Clique em uma barra para filtrar por aplicação</div>
                 </div>
               </div>
-              <div class="chart-box"><canvas id="chartTopDiv"></canvas></div>
+              <div class="chart-box"><canvas id="chartAppVal"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Faltas Críticas por Impacto Financeiro (R$)</div>
+                  <div class="card-sub">Ordenadas do maior para o menor prejuízo · Clique para abrir detalhes</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="chartTopFaltasBar"></canvas></div>
+            </div>
+          </div>
+
+          <div class="sec-title">3. Capacidade Física &amp; Fluxo Operacional</div>
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Distribuição de Ocupação (RUAS)</div>
+                  <div class="card-sub">Anel dinâmico · Clique para ver resumo por rua</div>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="chartRuasDonut"></canvas></div>
             </div>
             <div class="card">
               <div class="card-head">
                 <div>
                   <div class="card-title">Ocupação por Rua (RUAS)</div>
-                  <div class="card-sub">Posições ocupadas vs. disponíveis</div>
+                  <div class="card-sub">Passe o mouse para ver o Dono da Rua</div>
                 </div>
               </div>
               <div class="chart-box"><canvas id="chartRuasStack"></canvas></div>
             </div>
-            <div class="card">
+            <div class="card" style="grid-column: 1 / -1;">
               <div class="card-head">
                 <div>
                   <div class="card-title">Status das Solicitações</div>
                   <div class="card-sub">Fluxo de endereçamento e movimentação</div>
                 </div>
               </div>
-              <div class="chart-box"><canvas id="chartSolStatus"></canvas></div>
+              <div class="chart-box" style="height:220px;"><canvas id="chartSolStatus"></canvas></div>
             </div>
           </div>
         </section>
@@ -554,8 +738,24 @@
                 <option value="DISPONÍVEL">DISPONÍVEL</option>
                 <option value="OCUPADA">OCUPADA</option>
               </select>
+              <select id="almParityFilter" class="select-sm">
+                <option value="">Todos módulos</option>
+                <option value="ODD">Ímpares</option>
+                <option value="EVEN">Pares</option>
+              </select>
+              <select id="almNivelFilter" class="select-sm">
+                <option value="">Todos níveis</option>
+              </select>
+              <button id="almDivOnlyBtn" class="filter-pill" type="button">Com divergência</button>
+              <button id="almClearBtn" class="btn btn-outline btn-sm" type="button">Limpar</button>
+              <div class="view-toggle">
+                <button type="button" class="view-btn alm-vbtn active" data-av="RACK" onclick="setAlmView('RACK')">Rack</button>
+                <button type="button" class="view-btn alm-vbtn" data-av="GRID" onclick="setAlmView('GRID')">Grade</button>
+                <button type="button" class="view-btn alm-vbtn" data-av="TABLE" onclick="setAlmView('TABLE')">Tabela</button>
+              </div>
             </div>
-            <div id="almGrid" class="pos-grid"></div>
+            <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); margin-bottom:10px; font-weight:600;"><span><strong style="color:#16a34a;">□</strong> Livre (vazia)</span><span><strong style="color:#16a34a;">✔</strong> Ocupada · OK (Acurado)</span><span><strong style="color:#dc2626;">⚠</strong> Ocupada · Com divergência (Falta/Sobra)</span></div>
+            <div id="almGrid"></div>
           </div>
         </section>
 
@@ -567,7 +767,15 @@
                 <div class="card-title">Modelos e Aplicações (Kits)</div>
                 <div class="card-sub">Clique em um modelo para abrir a Ficha de Detalhes completa</div>
               </div>
-              <input id="kitSearch" class="select-sm" type="text" placeholder="Filtrar modelo..." />
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="kitSearch" class="select-sm" type="text" placeholder="Filtrar modelo..." />
+                <select id="kitDonoFilter" class="select-sm"><option value="">Todos os donos</option></select>
+                <select id="kitStatusFilter" class="select-sm">
+                  <option value="ACTIVO">Somente Ativos</option>
+                  <option value="">Todos (Ativos + Obsoletos)</option>
+                  <option value="FALTA">Com Faltas</option>
+                </select>
+              </div>
             </div>
             <div id="kitsGrid" class="kits-grid"></div>
           </div>
@@ -588,7 +796,7 @@
               <input id="noeSearch" class="search-input" type="text" placeholder="Pesquisar material, descrição, aplicação ou dono..." />
               <select id="noeAppFilter" class="select-sm"><option value="">Todas as aplicações</option></select>
               <select id="noeDonoFilter" class="select-sm"><option value="">Todos os donos</option></select>
-              <select id="noeSortSelect" class="select-sm"><option value="COD_ASC">Ordenar: Código A→Z</option><option value="SAP_DESC">Ordenar: Maior SAP</option><option value="DONO_ASC">Ordenar: Responsável A→Z</option></select>
+              <select id="noeSortSelect" class="select-sm"><option value="COD_ASC">Ordenar: Código A→Z</option><option value="SAP_DESC">Ordenar: Maior SAP</option><option value="DONO_ASC">Ordenar: Responsável A→Z</option><option value="VAL_DESC">Ordenar: Maior Valor (R$)</option></select>
             </div>
             <div class="table-wrap desktop-table">
               <table>
@@ -601,6 +809,7 @@
                     <th class="num">SAP</th>
                     <th class="num">Físico</th>
                     <th class="num">Diferença</th>
+                    <th id="noeValHeader" class="num hidden">Valor SAP (R$)</th>
                     <th>Ação</th>
                   </tr>
                 </thead>
@@ -615,56 +824,74 @@
         <!-- TAB: CONSULTAS -->
         <section id="tab-con" class="tab-panel hidden">
           <div class="card">
-            <div class="card-head">
+            <div class="card-head" style="margin-bottom:10px;">
               <div>
                 <div class="card-title">Consultas de Materiais e Posições</div>
-                <div class="card-sub">Toque em qualquer linha para ver todas as posições, bloqueios e movimentar</div>
+                <div class="card-sub">Toque em qualquer linha para ver posições, bloqueios ou movimentar</div>
               </div>
-              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><div class="view-toggle"><button type="button" class="view-btn vt-table" onclick="setViewMode('table')">Tabela</button><button type="button" class="view-btn vt-cards" onclick="setViewMode('cards')">Cards</button></div><button id="conMineToggle" class="filter-pill" type="button">Apenas meus materiais</button></div>
+              <div class="view-toggle"><button type="button" class="view-btn vt-table" onclick="setViewMode('table')">Tabela</button><button type="button" class="view-btn vt-cards" onclick="setViewMode('cards')">Cards</button></div>
             </div>
 
-            <div id="conStatusPills" class="pill-row">
-              <button class="filter-pill active" data-status="" type="button">Todos</button>
-              <button class="filter-pill" data-status="ACURADO" type="button">ACURADO</button>
-              <button class="filter-pill" data-status="FALTA" type="button">FALTA</button>
-              <button class="filter-pill" data-status="SOBRA" type="button">SOBRA</button>
-              <button class="filter-pill" data-status="SOBRA SSS" type="button">SOBRA SSS</button>
+            <div class="con-search-bar">
+              <input id="conSearch" class="search-input" type="text" placeholder="Buscar material (ou vários separados por vírgula), descrição, posição..." />
+              <button id="conAdvToggleBtn" class="btn btn-outline btn-sm" type="button">⚙ Filtros <span id="conAdvCount" class="con-filter-badge hidden">0</span></button>
             </div>
 
-            <div class="toolbar">
-              <input id="conSearch" class="search-input" type="text" placeholder="Pesquisar material, descrição, posição ou responsável..." />
-              <select id="conAppFilter" class="select-sm"><option value="">Todas as aplicações</option></select>
-              <select id="conDonoFilter" class="select-sm"><option value="">Todos os donos</option></select>
-              <select id="conRuaFilter" class="select-sm"><option value="">Todas as ruas</option></select>
-              <select id="conSortSelect" class="select-sm"><option value="">Ordenar: Padrão</option><option value="POS_ASC">Posição / Rua (A→Z)</option><option value="POS_DESC">Posição / Rua (Z→A)</option><option value="MAT_ASC">Material (A→Z)</option><option value="FALTA_DESC">Maior Falta</option><option value="SOBRA_DESC">Maior Sobra</option><option value="QTDD_DESC">Maior Qtdd Posição</option><option value="QTDD_ASC">Menor Qtdd Posição</option><option value="DONO_ASC">Responsável (A→Z)</option></select>
-              <select id="conLimit" class="select-sm">
-                <option value="50">50 por página</option>
-                <option value="100" selected>100 por página</option>
-                <option value="250">250 por página</option>
-              </select>
+            <div id="conAdvPanel" class="con-adv-panel hidden">
+              <div id="conStatusPills" class="pill-row">
+                <button class="filter-pill active" data-status="" type="button">Todos</button>
+                <button class="filter-pill" data-status="ACURADO" type="button">ACURADO</button>
+                <button class="filter-pill" data-status="FALTA" type="button">FALTA</button>
+                <button class="filter-pill" data-status="SOBRA" type="button">SOBRA</button>
+                <button class="filter-pill" data-status="SOBRA SSS" type="button">SOBRA SSS</button>
+                <button id="conBloqOnlyBtn" class="filter-pill" type="button">Somente Bloq/CQ</button>
+                <button id="conMineToggle" class="filter-pill" type="button">Apenas meus materiais</button>
+              </div>
+              <div class="toolbar">
+                <select id="conAppFilter" class="select-sm"><option value="">Todas as aplicações</option></select>
+                <select id="conDonoFilter" class="select-sm"><option value="">Todos os donos</option></select>
+                <select id="conRuaFilter" class="select-sm"><option value="">Todas as ruas</option></select>
+                <select id="conSortSelect" class="select-sm"><option value="">Ordenar: Padrão</option><option value="POS_ASC">Posição / Rua (A→Z)</option><option value="POS_DESC">Posição / Rua (Z→A)</option><option value="MAT_ASC">Material (A→Z)</option><option value="FALTA_DESC">Maior Falta</option><option value="SOBRA_DESC">Maior Sobra</option><option value="QTDD_DESC">Maior Qtdd Posição</option><option value="QTDD_ASC">Menor Qtdd Posição</option><option value="DONO_ASC">Responsável (A→Z)</option></select>
+                <select id="conLimit" class="select-sm">
+                  <option value="50">50 por página</option>
+                  <option value="100" selected>100 por página</option>
+                  <option value="250">250 por página</option>
+                </select>
+                <button id="conClearBtn" class="btn btn-outline btn-sm" type="button">Limpar filtros</button>
+              </div>
             </div>
+
+            <div id="conMiniSummary" style="font-size:11.5px; color:var(--muted); margin-bottom:8px;"></div>
 
             <div class="table-wrap desktop-table">
-              <table>
+              <table class="con-grouped">
                 <thead>
                   <tr>
-                    <th class="sortable" onclick="sortConsultas('material')">Material</th>
+                    <th style="width:32px;"><input id="conSelectAll" type="checkbox" title="Selecionar todos da página" /></th>
+                    <th class="sortable" data-csort="material" onclick="sortConsultas('material')">Material</th>
                     <th>Descrição</th>
-                    <th class="sortable" onclick="sortConsultas('posicao')">Posição</th>
-                    <th class="num sortable" onclick="sortConsultas('qtddPos')">Qtdd Pos.</th>
-                    <th class="num sortable" onclick="sortConsultas('fisico')">Físico</th>
-                    <th class="num sortable" onclick="sortConsultas('sap')">SAP</th>
-                    <th class="num sortable" onclick="sortConsultas('diferenca')">Diferença</th>
-                    <th class="sortable" onclick="sortConsultas('dono')">Responsável</th>
-                    <th class="sortable" onclick="sortConsultas('aplicacao')">Aplicação</th>
+                    <th class="sortable" data-csort="posicao" onclick="sortConsultas('posicao')">Posição</th>
+                    <th class="num sortable" data-csort="qtddPos" onclick="sortConsultas('qtddPos')">Qtdd Pos.</th>
+                    <th class="num sortable" data-csort="fisico" onclick="sortConsultas('fisico')">Físico</th>
+                    <th class="num sortable" data-csort="sap" onclick="sortConsultas('sap')">SAP</th>
+                    <th class="num sortable" data-csort="diferenca" onclick="sortConsultas('diferenca')">Diferença</th>
+                    <th class="sortable" data-csort="dono" onclick="sortConsultas('dono')">Responsável</th>
+                    <th class="sortable" data-csort="aplicacao" onclick="sortConsultas('aplicacao')">Aplicação</th>
                     <th>Status</th>
                   </tr>
+
                 </thead>
                 <tbody id="conTbody"></tbody>
               </table>
             </div>
             <div id="conMobile" class="mobile-cards"></div>
             <div id="conPag" class="pagination"></div>
+          </div>
+          <div id="conSelBar" class="con-float-bar hidden">
+            <strong id="conSelCount">0 selecionado(s)</strong>
+            <button id="conSendSepBtn" class="btn btn-primary btn-sm" type="button">Enviar p/ Separação</button>
+            <button id="conExportSelBtn" class="btn btn-success btn-sm" type="button">Exportar Sel.</button>
+            <button id="conClearSelBtn" class="btn btn-outline btn-sm" type="button" style="background:rgba(255,255,255,0.1); color:#fff; border-color:#475569;">Limpar</button>
           </div>
         </section>
 
@@ -678,6 +905,8 @@
                 <div class="card-sub">Cole os códigos do Excel ou SAP (1 coluna: <code>CODIGO</code> ou 2 colunas: <code>CODIGO</code> + <code>QTDD_SOLICITADA</code>)</div>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="sepFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+                <button id="sepUploadBtn" class="btn btn-outline btn-sm" type="button">Carregar Excel</button>
                 <button id="sepClearBtn" class="btn btn-outline btn-sm" type="button">Limpar</button>
                 <button id="sepRunBtn" class="btn btn-primary btn-sm" type="button">Executar Relatório</button>
               </div>
@@ -907,6 +1136,7 @@
               </form>
             </div>
           </div>
+          <div id="accAdminOverview" class="card hidden" style="margin-top:18px;"></div>
         </section>
       </main>
     </div>
@@ -924,7 +1154,8 @@
           </div>
         </div>
         <div style="display:flex; gap:8px;">
-          <button id="fichaKitExportBtn" class="btn btn-outline btn-sm" type="button">Exportar Kit</button>
+          <button id="fichaKitPdfBtn" class="btn btn-danger btn-sm" type="button">Exportar PDF</button>
+          <button id="fichaKitExportBtn" class="btn btn-outline btn-sm" type="button">Exportar Excel</button>
           <button id="fichaKitCloseBtn" class="btn btn-primary btn-sm" type="button">Fechar</button>
         </div>
       </div>
@@ -1025,6 +1256,49 @@
     </div>
   </div>
 
+  
+  <!-- IA STOQE MODAL -->
+  <div id="aiBackdrop" class="modal-backdrop hidden">
+    <div class="ficha-modal" style="max-width:min(1280px, 96vw);">
+      <div class="ficha-head" style="background:linear-gradient(135deg,#0f2447 0%,#1e3a8a 65%,#0d9488 100%); color:#fff;">
+        <div>
+          <h2 style="font-size:18px; font-weight:800; color:#fff;">✨ IA STOQE · Assistente Inteligente DEP2</h2>
+          <div id="aiModeSub" style="font-size:12px; color:#cbd5e1;">Motor Híbrido (Dados ao Vivo + Gemini 3.5 Flash-Lite)</div>
+        </div>
+        <button id="aiCloseBtn" class="btn btn-outline btn-sm" type="button">Fechar</button>
+      </div>
+      <div class="ficha-body">
+        <div class="pill-row" id="aiTabsRow">
+          <button class="filter-pill active" data-aitab="ask" type="button">Perguntar</button>
+          <button class="filter-pill" data-aitab="diag" type="button">Diagnóstico &amp; Consolidação</button>
+          <button class="filter-pill" data-aitab="brief" type="button">Resumo Diário (WhatsApp)</button>
+        </div>
+
+        <div id="aiPanelAsk">
+          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <input id="aiQueryInput" class="input" style="flex:1; min-width:220px;" type="text" placeholder="Pergunte qualquer coisa (ex.: acurado, faltas do Naldo, por onde começar hoje?)..." />
+            <button id="aiAskBtn" class="btn btn-primary" type="button">Analisar</button>
+            <button id="aiGeminiBtn" class="btn ai-btn" type="button">✨ Consultar Gemini</button>
+          </div>
+          <div id="aiChipsRow" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          <div id="aiAskOutput" class="ai-answer">Digite uma pergunta ou clique em uma sugestão acima.</div>
+        </div>
+
+        <div id="aiPanelDiag" class="hidden">
+          <div id="aiDiagOutput"></div>
+        </div>
+
+        <div id="aiPanelBrief" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--muted);">Texto pronto para copiar e enviar no WhatsApp / Teams:</span>
+            <button id="aiCopyBriefBtn" class="btn btn-success btn-sm" type="button">Copiar Resumo</button>
+          </div>
+          <textarea id="aiBriefText" class="input" rows="12" readonly style="font-family:ui-monospace,monospace; font-size:12px;"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <button id="scrollTopBtn" class="scroll-top-btn hidden" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Topo</button>
   <div id="toastWrap" class="toast-wrap"></div>
 
@@ -1038,6 +1312,7 @@
       user: null,
       activeTab: 'con',
       generatedAt: '',
+      loadedAtMs: 0,
       analisis: [],
       enderecos: [],
       deposito: [],
@@ -1057,10 +1332,10 @@
       resSummaryFile: 'STOQE_Resumo.xlsx',
       filters: {
         resApp: '', resDono: '', resStatus: '',
-        conSearch: '', conStatus: '', conApp: '', conDono: '', conRua: '', conMine: false, conPage: 1, conLimit: 100, conSortKey: '', conSortDir: 1,
+        conSearch: '', conStatus: '', conApp: '', conDono: '', conRua: '', conMine: false, conBloqOnly: false, conSelected: new Set(), conPage: 1, conLimit: 100, conSortKey: '', conSortDir: 1,
         noeSearch: '', noeApp: '', noeDono: '', noeMine: false, noeSort: 'COD_ASC', noePage: 1,
-        almRua: '', almDono: '', almSearch: '', almTipo: '', almStatus: '', almMine: false,
-        kitSearch: '',
+        almRua: '', almDono: '', almSearch: '', almTipo: '', almStatus: '', almParity: '', almNivel: '', almMine: false, almDivOnly: false, almView: 'RACK',
+        kitSearch: '', kitDono: '', kitStatus: 'ACTIVO',
         sepRows: [], sepHasQty: false, sepSortKey: '', sepSortDir: 1,
         solStatus: 'PENDENTE', solSearch: '', solOpFilter: '', solUserFilter: '', solOp: ''
       }
@@ -1100,6 +1375,22 @@
       try { saved = localStorage.getItem(VIEW_KEY) || ''; } catch (e) {}
       if (!saved) saved = window.innerWidth <= 960 ? 'cards' : 'table';
       setViewMode(saved);
+    }
+
+
+    function copyCode(code, ev) {
+      if (ev) ev.stopPropagation();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast(`Código ${code} copiado!`, 'ok'));
+      } else {
+        showToast(`Código: ${code}`);
+      }
+    }
+    function updatePageMetaAge() {
+      if (!state.loadedAtMs) return;
+      const mins = Math.floor((Date.now() - state.loadedAtMs) / 60000);
+      const ageTxt = mins >= 30 ? ` · ⚠ há ${mins} min (clique em Atualizar)` : (mins >= 1 ? ` · há ${mins} min` : '');
+      $('pageMeta').textContent = `Atualizado: ${state.generatedAt || '-'} · ${fmtNum(state.analisis.length)} materiais${ageTxt}`;
     }
 
     function showToast(msg, type = '') {
@@ -1246,7 +1537,7 @@
 
       const meta = TAB_META[tabId] || { label: 'STOQE PRO' };
       $('pageTitle').textContent = meta.label;
-      $('pageMeta').textContent = `Atualizado: ${state.generatedAt || '-'} · ${fmtNum(state.analisis.length)} materiais`;
+      updatePageMetaAge();
 
       if (tabId === 'res') renderCentral();
       else if (tabId === 'alm') renderArmazem();
@@ -1263,6 +1554,7 @@
       $('pageMeta').textContent = 'Carregando dados da planilha DEP2...';
       const res = await apiCall('READ');
       state.generatedAt = res.generatedAt || '';
+      state.loadedAtMs = Date.now();
       const d = res.data || {};
       state.analisis = d.analisis || [];
       state.enderecos = d.enderecos || [];
@@ -1326,6 +1618,7 @@
       fillSelect('conAppFilter', apps, 'Todas as aplicações');
       fillSelect('noeAppFilter', apps, 'Todas as aplicações');
       fillSelect('conDonoFilter', donos, 'Todos os donos');
+      fillSelect('kitDonoFilter', donos, 'Todos os donos');
       fillSelect('noeDonoFilter', donos, 'Todos os donos');
       fillSelect('resAppFilter', apps, 'Todas as aplicações');
       fillSelect('resDonoFilter', donos, 'Todos os donos');
@@ -1363,23 +1656,44 @@
       const total = list.length;
       let acurados = 0, faltas = 0, sobras = 0, sobraSss = 0;
       let totalVal = 0, totalBloq = 0, divVal = 0, faltaVal = 0, sobraVal = 0, enderecadosCount = 0;
+      let bloqCqItems = 0, noPosSapItems = 0;
+      const faltaItems = [];
 
       list.forEach((a) => {
-        if (state.posByMat.has(a.material) && state.posByMat.get(a.material).length > 0) enderecadosCount++;
+        const hasPos = state.posByMat.has(a.material) && state.posByMat.get(a.material).length > 0;
+        if (hasPos) enderecadosCount++;
+        else if (a.sap > 0 && a.fisico <= 0) noPosSapItems++;
+        if ((a.controleQualidade || 0) > 0 || (a.bloqueado || 0) > 0) bloqCqItems++;
+
         const fin = getMatFinancialImpact(a);
         totalVal += fin.valLivre;
         totalBloq += fin.valBloq;
         divVal += fin.impact;
         if (a.status === 'ACURADO') acurados++;
-        else if (a.status === 'FALTA') { faltas++; faltaVal += fin.impact; }
+        else if (a.status === 'FALTA') {
+          faltas++;
+          faltaVal += fin.impact;
+          faltaItems.push({ ...a, impact: fin.impact });
+        }
         else if (a.status === 'SOBRA') { sobras++; sobraVal += fin.impact; }
         else if (a.status === 'SOBRA SSS') { sobraSss++; sobraVal += fin.impact; }
       });
 
       const hasCentralFilter = Boolean(state.filters.resApp || state.filters.resDono || state.filters.resStatus);
-      if (!hasCentralFilter && state.deposito.length) {
-        totalVal = state.deposito.reduce((acc, d) => acc + (d.valLivre || 0), 0);
-        totalBloq = state.deposito.reduce((acc, d) => acc + (d.valBloq || 0), 0);
+      const banner = $('resActiveBanner');
+      if (hasCentralFilter) {
+        const parts = [];
+        if (state.filters.resApp) parts.push('Aplicação: ' + state.filters.resApp);
+        if (state.filters.resDono) parts.push('Dono: ' + state.filters.resDono);
+        if (state.filters.resStatus) parts.push('Status: ' + state.filters.resStatus);
+        banner.textContent = `Recorte ativo: ${parts.join(' · ')} (${fmtNum(total)} materiais exibidos)`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+        if (state.deposito.length) {
+          totalVal = state.deposito.reduce((acc, d) => acc + (d.valLivre || 0), 0);
+          totalBloq = state.deposito.reduce((acc, d) => acc + (d.valBloq || 0), 0);
+        }
       }
 
       const accPct = total ? ((acurados / total) * 100).toFixed(1) : '0.0';
@@ -1389,41 +1703,140 @@
       const dispRuas = totalRuas - ocupRuas;
       const ruasPct = totalRuas ? Math.round((ocupRuas / totalRuas) * 100) : 0;
 
+      // Variação percentual vs dia anterior (HISTORICO_KPI)
+      let valPill = `<span class="delta-pill flat">Base atual SAP</span>`;
+      let accPill = `<span class="delta-pill flat">${fmtNum(acurados)} de ${fmtNum(total)} acurados</span>`;
+      let faltaDeltaHtml = `Impacto: ${fmtBRL(faltaVal)} · Clique p/ detalhes`;
+      let ruasDeltaHtml = `<strong>${fmtNum(ocupRuas)}</strong> ocupadas · <strong>${fmtNum(dispRuas)}</strong> livres`;
+
+      if (!hasCentralFilter && state.historicoKpi.length >= 2) {
+        const prev = state.historicoKpi[state.historicoKpi.length - 2];
+        const dValPct = prev.valEstoqueBrl > 0 ? (((totalVal - prev.valEstoqueBrl) / prev.valEstoqueBrl) * 100).toFixed(2) : '0.00';
+        valPill = `<span class="delta-pill ${dValPct >= 0 ? 'up' : 'down'}">${dValPct >= 0 ? '▲ +' : '▼ '}${dValPct}% vs ontem</span>`;
+
+        const dAcc = (Number(accPct) - prev.pctAcuracidade).toFixed(1);
+        accPill = `<span class="delta-pill ${dAcc >= 0 ? 'up' : 'down'}">${dAcc >= 0 ? '▲ +' : '▼ '}${dAcc}% vs ontem</span>`;
+
+        const dFalPct = prev.impactoFaltaBrl > 0 ? (((faltaVal - prev.impactoFaltaBrl) / prev.impactoFaltaBrl) * 100).toFixed(1) : '0.0';
+        faltaDeltaHtml = `Impacto: ${fmtBRL(faltaVal)} (<strong style="color:${dFalPct <= 0 ? '#16a34a' : '#dc2626'};">${dFalPct <= 0 ? '▼ ' : '▲ +'}${dFalPct}%</strong>)`;
+
+        const dRua = (ruasPct - prev.ocupacaoRuasPct).toFixed(1);
+        ruasDeltaHtml = `<strong>${fmtNum(ocupRuas)}</strong> ocup. · <strong>${fmtNum(dispRuas)}</strong> livres (${dRua >= 0 ? '+' : ''}${dRua}%)`;
+      }
+
       $('resKpis').innerHTML = `
-        <div class="kpi-card blue" onclick="openResModal('TOTAL')">
-          <div class="kpi-label">Total de Materiais</div>
-          <div class="kpi-val">${fmtNum(total)}</div>
-          <div class="kpi-sub">${endPct}% endereçados (${fmtNum(enderecadosCount)}) · Clique p/ resumo</div>
+        <div class="pbi-hero-grid">
+          <div class="pbi-hero" onclick="openResModal('FINANCEIRO')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="kpi-label" style="margin:0; text-transform:uppercase; letter-spacing:0.4px;">Valor Total em Inventário (SAP)</span>
+              ${valPill}
+            </div>
+            <div class="pbi-hero-val">${fmtBRL(totalVal)}</div>
+            <div class="kpi-sub">Bloqueado: <strong>${fmtBRL(totalBloq)}</strong> · Divergência total: <strong>${fmtBRL(divVal)}</strong></div>
+          </div>
+          <div class="pbi-hero green" onclick="openResModal('ACURADO')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="kpi-label" style="margin:0; text-transform:uppercase; letter-spacing:0.4px;">Precisão Geral (Acuracidade)</span>
+              ${accPill}
+            </div>
+            <div class="pbi-hero-val" style="color:#16a34a;">${accPct}%</div>
+            <div class="progress-track" style="margin:6px 0 6px;"><div class="progress-fill" style="width:${accPct}%; background:#16a34a;"></div></div>
+            <div class="kpi-sub"><strong>${fmtNum(acurados)}</strong> materiais acurados de <strong>${fmtNum(total)}</strong> · Clique p/ ranking</div>
+          </div>
         </div>
-        <div class="kpi-card green" onclick="openResModal('ACURADO')">
-          <div class="kpi-label">Acuracidade Geral</div>
-          <div class="kpi-val">${accPct}%</div>
-          <div class="progress-track" style="margin:6px 0 4px;"><div class="progress-fill" style="width:${accPct}%; background:#16a34a;"></div></div>
-          <div class="kpi-sub">${fmtNum(acurados)} materiais acurados · Clique p/ ranking</div>
-        </div>
-        <div class="kpi-card red" onclick="openResModal('FALTA')">
-          <div class="kpi-label">Faltas</div>
-          <div class="kpi-val">${fmtNum(faltas)}</div>
-          <div class="kpi-sub">Impacto: ${fmtBRL(faltaVal)} · Clique p/ detalhes</div>
-        </div>
-        <div class="kpi-card amber" onclick="openResModal('SOBRA')">
-          <div class="kpi-label">Sobras / Sobra SSS</div>
-          <div class="kpi-val">${fmtNum(sobras + sobraSss)}</div>
-          <div class="kpi-sub">${fmtNum(sobras)} Sobra · ${fmtNum(sobraSss)} SSS · ${fmtBRL(sobraVal)}</div>
-        </div>
-        <div class="kpi-card purple" onclick="openResModal('FINANCEIRO')">
-          <div class="kpi-label">Valor em Estoque (SAP)</div>
-          <div class="kpi-val" style="font-size:20px;">${fmtBRL(totalVal)}</div>
-          <div class="kpi-sub">Bloqueado: ${fmtBRL(totalBloq)} · Div: ${fmtBRL(divVal)}</div>
-        </div>
-        <div class="kpi-card" onclick="openResModal('RUAS')">
-          <div class="kpi-label">Ocupação RUAS</div>
-          <div class="kpi-val">${ruasPct}% <span style="font-size:13px; font-weight:600; color:var(--muted);">(${fmtNum(ocupRuas)} ocup.)</span></div>
-          <div class="progress-track" style="margin:6px 0 4px;"><div class="progress-fill" style="width:${ruasPct}%;"></div></div>
-          <div class="kpi-sub"><strong>${fmtNum(ocupRuas)}</strong> ocupadas · <strong>${fmtNum(dispRuas)}</strong> livres (de ${fmtNum(totalRuas)})</div>
+        <div class="pbi-sub-grid">
+          <div class="kpi-card blue" onclick="openResModal('TOTAL')">
+            <div class="kpi-label">Total de Materiais</div>
+            <div class="kpi-val">${fmtNum(total)}</div>
+            <div class="kpi-sub">${endPct}% endereçados (${fmtNum(enderecadosCount)})</div>
+          </div>
+          <div class="kpi-card red" onclick="openResModal('FALTA')">
+            <div class="kpi-label">Faltas</div>
+            <div class="kpi-val" style="color:#dc2626;">${fmtNum(faltas)}</div>
+            <div class="kpi-sub">${faltaDeltaHtml}</div>
+          </div>
+          <div class="kpi-card amber" onclick="openResModal('SOBRA')">
+            <div class="kpi-label">Sobras / Sobra SSS</div>
+            <div class="kpi-val" style="color:#d97706;">${fmtNum(sobras + sobraSss)}</div>
+            <div class="kpi-sub">${fmtNum(sobras)} Sobra · ${fmtNum(sobraSss)} SSS · ${fmtBRL(sobraVal)}</div>
+          </div>
+          <div class="kpi-card" onclick="openResModal('RUAS')">
+            <div class="kpi-label">Ocupação RUAS</div>
+            <div class="kpi-val">${ruasPct}% <span style="font-size:13px; font-weight:600; color:var(--muted);">(${fmtNum(ocupRuas)})</span></div>
+            <div class="progress-track" style="margin:6px 0 4px;"><div class="progress-fill" style="width:${ruasPct}%;"></div></div>
+            <div class="kpi-sub">${ruasDeltaHtml}</div>
+          </div>
         </div>
       `;
-      renderCharts(list, acurados, faltas, sobras, sobraSss, accPct);
+
+      // Radar de Prioridades
+      faltaItems.sort((a, b) => b.impact - a.impact);
+      const top5Val = faltaItems.slice(0, 5).reduce((acc, x) => acc + x.impact, 0);
+      const top5Pct = faltaVal > 0 ? Math.round((top5Val / faltaVal) * 100) : 0;
+      const pendSol = state.solicitudes.filter((s) => s.status === 'PENDENTE').length;
+
+      $('resRadar').innerHTML = `
+        <div class="radar-card red" onclick="openResModal('FALTA')">
+          <div class="radar-t">Foco das Faltas (Top 5)</div>
+          <div class="radar-v">${fmtBRL(top5Val)}</div>
+          <div class="radar-s">Concentram <strong>${top5Pct}%</strong> de toda a falta · Ver lista</div>
+        </div>
+        <div class="radar-card amber" onclick="switchTab('aco')">
+          <div class="radar-t">Pendências de Aprovação</div>
+          <div class="radar-v">${fmtNum(pendSol)} solicitações</div>
+          <div class="radar-s">Aguardando revisão do Admin · Abrir fila</div>
+        </div>
+        <div class="radar-card purple" onclick="openResModal('FINANCEIRO')">
+          <div class="radar-t">Saldo Bloqueado / CQ (SAP)</div>
+          <div class="radar-v">${fmtNum(bloqCqItems)} materiais</div>
+          <div class="radar-s">Possuem saldo em CQ ou Bloqueado</div>
+        </div>
+        <div class="radar-card" onclick="switchTab('noe')">
+          <div class="radar-t">Sem Endereço (SAP &gt; 0)</div>
+          <div class="radar-v">${fmtNum(noPosSapItems)} materiais</div>
+          <div class="radar-s">Saldo físico zerado em ENDERECOS · Ver lista</div>
+        </div>
+      `;
+
+      renderCharts(list, acurados, faltas, sobras, sobraSss, accPct, faltaItems);
+    }
+
+    function exportExecutiveReport() {
+      const list = getCentralFiltered();
+      const wb = XLSX.utils.book_new();
+      const addSheet = (name, rows) => {
+        if (!rows.length) return;
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, name);
+      };
+
+      const byDono = {};
+      const byApp = {};
+      list.forEach((a) => {
+        if (!byDono[a.dono]) byDono[a.dono] = { Dono: a.dono, Total: 0, Acurados: 0, Faltas: 0, Sobras: 0, ImpactoBRL: 0 };
+        byDono[a.dono].Total++;
+        if (a.status === 'ACURADO') byDono[a.dono].Acurados++;
+        else if (a.status === 'FALTA') byDono[a.dono].Faltas++;
+        else byDono[a.dono].Sobras++;
+        const imp = getMatFinancialImpact(a).impact;
+        byDono[a.dono].ImpactoBRL = Math.round((byDono[a.dono].ImpactoBRL + imp) * 100) / 100;
+
+        if (!byApp[a.aplicacao]) byApp[a.aplicacao] = { Aplicacao: a.aplicacao, Total: 0, Acurados: 0, ValorLivreBRL: 0, ImpactoBRL: 0 };
+        byApp[a.aplicacao].Total++;
+        if (a.status === 'ACURADO') byApp[a.aplicacao].Acurados++;
+        byApp[a.aplicacao].ValorLivreBRL = Math.round((byApp[a.aplicacao].ValorLivreBRL + getMatFinancialImpact(a).valLivre) * 100) / 100;
+        byApp[a.aplicacao].ImpactoBRL = Math.round((byApp[a.aplicacao].ImpactoBRL + imp) * 100) / 100;
+      });
+
+      addSheet('Por_Dono', Object.values(byDono).map((d) => ({ ...d, AcuracidadePct: Number(((d.Acurados / d.Total) * 100).toFixed(1)) })));
+      addSheet('Por_Aplicacao', Object.values(byApp).map((d) => ({ ...d, AcuracidadePct: Number(((d.Acurados / d.Total) * 100).toFixed(1)) })));
+      addSheet('Top_Divergencias', list.filter((a) => a.status !== 'ACURADO').map((a) => ({
+        Material: a.material, Descricao: a.descricao, Aplicacao: a.aplicacao, Dono: a.dono,
+        Fisico: a.fisico, SAP: a.sap, Diferenca: a.diferenca, Status: a.status, ImpactoBRL: getMatFinancialImpact(a).impact
+      })).sort((a, b) => b.ImpactoBRL - a.ImpactoBRL).slice(0, 200));
+
+      XLSX.writeFile(wb, 'STOQE_Relatorio_Executivo.xlsx');
+      showToast('Relatório Executivo exportado!', 'ok');
     }
 
     function openResModal(type) {
@@ -1517,20 +1930,32 @@
 
     function destroyChart(key) { if (state.charts[key]) { state.charts[key].destroy(); delete state.charts[key]; } }
 
-    function renderCharts(list, acurados, faltas, sobras, sobraSss, accPct) {
-      // Gráfico de Evolução Diária (HISTORICO_KPI)
+    function renderCharts(list, acurados, faltas, sobras, sobraSss, accPct, faltaItems) {
       destroyChart('historico');
       const hist = state.historicoKpi.slice(-30);
+      const histMode = $('histMetricSelect') ? $('histMetricSelect').value : 'PCT';
+      $('histSub').textContent = hist.length <= 1
+        ? '1 dia registrado — a curva aparecerá automaticamente com os próximos fechamentos diários'
+        : (histMode === 'BRL' ? 'Evolução do impacto financeiro (R$) de Faltas vs. Sobras' : 'Acuracidade (%) e Ocupação (%) ao longo dos dias');
       state.charts.historico = new Chart($('chartHistorico'), {
         type: 'line',
         data: {
           labels: hist.length ? hist.map((h) => h.data) : ['Hoje'],
-          datasets: [
-            { label: '% Acuracidade', data: hist.length ? hist.map((h) => h.pctAcuracidade) : [Number(accPct)], borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.12)', fill: true, tension: 0.3 },
-            { label: '% Ocupação Ruas', data: hist.length ? hist.map((h) => h.ocupacaoRuasPct) : [0], borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.08)', fill: false, tension: 0.3 }
-          ]
+          datasets: histMode === 'BRL'
+            ? [
+                { label: 'Faltas (R$)', data: hist.map((h) => h.impactoFaltaBrl), borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.1)', fill: true, tension: 0.3, pointRadius: 4 },
+                { label: 'Sobras (R$)', data: hist.map((h) => h.impactoSobraBrl), borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.08)', fill: false, tension: 0.3, pointRadius: 4 }
+              ]
+            : [
+                { label: '% Acuracidade', data: hist.length ? hist.map((h) => h.pctAcuracidade) : [Number(accPct)], borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.12)', fill: true, tension: 0.3, pointRadius: 4 },
+                { label: '% Ocupação Ruas', data: hist.length ? hist.map((h) => h.ocupacaoRuasPct) : [0], borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.08)', fill: false, tension: 0.3, pointRadius: 4 }
+              ]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: histMode === 'BRL' ? { y: { beginAtZero: true } } : { y: { min: 0, max: 100 } },
+          plugins: { legend: { position: 'bottom' } }
+        }
       });
 
       const centerTextPlugin = {
@@ -1546,6 +1971,73 @@
           ctx.restore();
         }
       };
+
+
+      // Gráfico Horizontal de Faltas Críticas ordenadas por Impacto Financeiro (R$)
+      const topFaltas = (faltaItems || []).slice(0, 10);
+      destroyChart('topFaltasBar');
+      state.charts.topFaltasBar = new Chart($('chartTopFaltasBar'), {
+        type: 'bar',
+        data: {
+          labels: topFaltas.map((x) => `${x.material} (${x.dono})`),
+          datasets: [{
+            label: 'Impacto Falta (R$)',
+            data: topFaltas.map((x) => x.impact),
+            backgroundColor: '#dc2626',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => { if (els.length) openMaterialDrawer(topFaltas[els[0].index].material); },
+          scales: { x: { ticks: { callback: (v) => 'R$ ' + fmtNum(v) } } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const m = topFaltas[ctx.dataIndex];
+                  return [` Impacto: ${fmtBRL(m.impact)}`, ` Físico: ${fmtNum(m.fisico)} | SAP: ${fmtNum(m.sap)} | Dif: ${fmtNum(m.diferenca)}`, ` ${m.descricao.slice(0, 45)}`];
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Anel dinâmico de Ocupação das Ruas
+      const rOcupCnt = state.ruas.filter((r) => r.status === 'OCUPADA').length;
+      const rDispCnt = state.ruas.length - rOcupCnt;
+      const rOcupPct = state.ruas.length ? Math.round((rOcupCnt / state.ruas.length) * 100) : 0;
+      const ruasCenterText = {
+        id: 'ruasCenterText',
+        afterDraw(chart) {
+          const { ctx, chartArea } = chart;
+          if (!chartArea) return;
+          ctx.save();
+          ctx.font = '800 22px Inter, system-ui, sans-serif'; ctx.fillStyle = '#0f2447'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(rOcupPct + '%', (chartArea.left + chartArea.right) / 2, (chartArea.top + chartArea.bottom) / 2 - 6);
+          ctx.font = '600 11px Inter, system-ui, sans-serif'; ctx.fillStyle = '#64748b';
+          ctx.fillText('Ocupado', (chartArea.left + chartArea.right) / 2, (chartArea.top + chartArea.bottom) / 2 + 14);
+          ctx.restore();
+        }
+      };
+      destroyChart('ruasDonut');
+      state.charts.ruasDonut = new Chart($('chartRuasDonut'), {
+        type: 'doughnut',
+        data: {
+          labels: ['OCUPADA', 'DISPONÍVEL'],
+          datasets: [{ data: [rOcupCnt, rDispCnt], backgroundColor: ['#1d4ed8', '#16a34a'], borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        plugins: [ruasCenterText],
+        options: {
+          cutout: '66%', responsive: true, maintainAspectRatio: false,
+          onClick: () => openResModal('RUAS'),
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
 
       destroyChart('status');
       state.charts.status = new Chart($('chartStatus'), {
@@ -1589,7 +2081,8 @@
         }
       });
 
-      const topDiv = list.filter((a) => a.status !== 'ACURADO').map((a) => ({ ...a, impact: getMatFinancialImpact(a).impact })).sort((a, b) => b.impact - a.impact || Math.abs(b.diferenca) - Math.abs(a.diferenca)).slice(0, 10);
+      const divMode = $('topDivTypeSelect') ? $('topDivTypeSelect').value : 'ALL';
+      const topDiv = list.filter((a) => a.status !== 'ACURADO' && (divMode === 'ALL' || (divMode === 'FALTA' ? a.status === 'FALTA' : a.status !== 'FALTA'))).map((a) => ({ ...a, impact: getMatFinancialImpact(a).impact })).sort((a, b) => b.impact - a.impact || Math.abs(b.diferenca) - Math.abs(a.diferenca)).slice(0, 10);
       destroyChart('topDiv');
       state.charts.topDiv = new Chart($('chartTopDiv'), {
         type: 'bar',
@@ -1614,7 +2107,7 @@
       state.charts.ruasStack = new Chart($('chartRuasStack'), {
         type: 'bar',
         data: {
-          labels: ruaKeys.map((k) => 'Rua ' + k),
+          labels: ruaKeys.map((k) => 'Rua ' + k + (state.donoRua[k] ? ' (' + state.donoRua[k] + ')' : '')),
           datasets: [
             { label: 'Ocupada', data: ruaKeys.map((k) => ruaStats[k].ocup), backgroundColor: '#1d4ed8' },
             { label: 'Disponível', data: ruaKeys.map((k) => ruaStats[k].disp), backgroundColor: '#16a34a' }
@@ -1634,18 +2127,48 @@
     }
 
     /* ================= TAB 2: ARMAZEM E RUAS ================= */
+    function parseRackCoord(pos) {
+      const p = String(pos || '').toUpperCase().trim();
+      const parts = p.split('-');
+      if (parts.length >= 3) {
+        return { aisle: 'Rua ' + parts[0], col: parts[1], nivel: parts.slice(2).join('-') };
+      }
+      if (parts.length === 2) {
+        const m = parts[1].match(/^(\d+)([A-Z]+)(\d+.*)$/);
+        if (m) return { aisle: `${parts[0]} · Pasillo ${m[1]}`, col: m[2], nivel: m[3] };
+        return { aisle: parts[0], col: parts[1], nivel: '1' };
+      }
+      return { aisle: p, col: '01', nivel: '1' };
+    }
+
+    function hasDivInPos(pos) {
+      const items = state.matByPos.get(pos.toUpperCase()) || [];
+      return items.some((it) => { const m = state.analisisByMat.get(it.material); return m && m.status !== 'ACURADO'; });
+    }
+
     function getAlmFilteredRuas() {
       const me = state.user.usuario.toUpperCase();
       const donoF = state.filters.almDono.toUpperCase();
       const q = state.filters.almSearch.trim().toUpperCase();
       const st = state.filters.almStatus;
       const tp = state.filters.almTipo;
+      const par = state.filters.almParity;
+      const niv = state.filters.almNivel;
       return state.ruas.filter((r) => {
         if (state.filters.almMine && (r.dono || '').toUpperCase() !== me) return false;
         if (donoF && (r.dono || '').toUpperCase() !== donoF) return false;
         if (state.filters.almRua && r.rua !== state.filters.almRua) return false;
         if (tp && r.tipo !== tp) return false;
         if (st && r.status !== st) return false;
+        if (state.filters.almDivOnly && !hasDivInPos(r.posicao)) return false;
+        const coord = parseRackCoord(r.posicao);
+        if (niv && coord.nivel !== niv) return false;
+        if (par) {
+          const numMatch = coord.col.match(/\d+/);
+          const colNum = numMatch ? Number(numMatch[0]) : (coord.col.charCodeAt(0) || 0);
+          if (par === 'ODD' && colNum % 2 === 0) return false;
+          if (par === 'EVEN' && colNum % 2 !== 0) return false;
+        }
         if (q) {
           const matchPos = r.posicao.toUpperCase().includes(q);
           const items = state.matByPos.get(r.posicao.toUpperCase()) || [];
@@ -1654,6 +2177,12 @@
         }
         return true;
       });
+    }
+
+    function setAlmView(v) {
+      state.filters.almView = v;
+      document.querySelectorAll('.alm-vbtn').forEach((b) => b.classList.toggle('active', b.dataset.av === v));
+      renderArmazem();
     }
 
     function renderArmazem() {
@@ -1698,21 +2227,89 @@
         `;
       }).join('') || '<div style="color:var(--muted); font-size:13px;">Nenhuma rua encontrada para este filtro.</div>';
 
-      const filtered = getAlmFilteredRuas().slice(0, 300);
-      $('almGrid').innerHTML = filtered.map((r) => {
-        const cls = r.status === 'DISPONÍVEL' ? 'disp' : 'ocup';
+      const hasFocus = Boolean(state.filters.almRua || state.filters.almSearch.trim() || state.filters.almTipo || state.filters.almStatus || state.filters.almDono || state.filters.almMine || state.filters.almDivOnly || state.filters.almParity || state.filters.almNivel);
+      if (!hasFocus) {
+        $('almGrid').className = '';
+        $('almGrid').innerHTML = `<div class="info-box" style="margin:0; text-align:center; padding:22px;">Clique em uma <strong>Rua</strong> acima ou pesquise uma posição/material para abrir o mapa detalhado.</div>`;
+        return;
+      }
+
+      const allFiltered = getAlmFilteredRuas();
+      const nivs = [...new Set(allFiltered.map((r) => parseRackCoord(r.posicao).nivel))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+      const curNiv = $('almNivelFilter').value;
+      $('almNivelFilter').innerHTML = '<option value="">Todos níveis</option>' + nivs.map((n) => `<option value="${esc(n)}">Nível ${esc(n)}</option>`).join('');
+      if (nivs.includes(curNiv)) $('almNivelFilter').value = curNiv;
+
+      const filtered = allFiltered.slice(0, 400);
+      if (!filtered.length) {
+        $('almGrid').className = '';
+        $('almGrid').innerHTML = '<div style="color:var(--muted); font-size:13px;">Nenhuma posição encontrada.</div>';
+        return;
+      }
+
+      const buildTileHtml = (r) => {
         const items = state.matByPos.get(r.posicao.toUpperCase()) || [];
-        const totalQ = items.reduce((acc, it) => acc + (it.qtdd || 0), 0);
-        const itemsInfo = items.length ? `<div style="font-size:10px; color:#334155; font-weight:600; margin-top:2px;">${items.length} mat. · ${fmtNum(totalQ)} un.</div>` : '';
-        return `
-          <div class="pos-tile ${cls}" onclick="openPosFicha('${esc(r.posicao)}', '${esc(r.status)}')">
-            <div class="pos-code">${esc(r.posicao)}</div>
-            <div class="pos-stat">${esc(r.status)} · ${esc(r.tipo)}</div>
-            ${itemsInfo}
-            <div style="font-size:10px; color:var(--blue-600); margin-top:2px;">${esc(r.dono)}</div>
-          </div>
-        `;
-      }).join('') || '<div style="color:var(--muted); font-size:13px;">Nenhuma posição encontrada.</div>';
+        const totQ = items.reduce((a, b) => a + (b.qtdd || 0), 0);
+        const isFree = r.status === 'DISPONÍVEL';
+        const isDiv = !isFree && hasDivInPos(r.posicao);
+        const cls = isFree ? 'disp' : 'ocup';
+        const sym = isFree ? '<span class="pos-sym free" title="Livre">□</span>' : (isDiv ? '<span class="pos-sym div" title="Com divergência">⚠</span>' : '<span class="pos-sym ok" title="Ocupada · OK">✔</span>');
+        const tipLines = items.slice(0, 5).map((it) => `${it.material}: ${fmtNum(it.qtdd)} un.`).join('\n');
+        const tip = `${r.tipo}${tipLines ? '\n' + tipLines : '\nPosição livre'}`;
+        return `<div class="pos-tile-mini ${cls}" title="${esc(tip)}" onclick="openPosFicha('${esc(r.posicao)}', '${esc(r.status)}')">
+          ${sym}
+          <div class="pos-code">${esc(r.posicao)}</div>
+          <div style="font-size:10px; color:${items.length ? '#334155' : '#166534'}; font-weight:600;">${items.length ? `${items.length} mat. · ${fmtNum(totQ)}` : 'Livre'}</div>
+        </div>`;
+      };
+
+      if (state.filters.almView === 'TABLE') {
+        $('almGrid').className = 'table-wrap';
+        let prevCol = null, tGrp = 0;
+        $('almGrid').innerHTML = `<table class="con-grouped">
+          <thead><tr><th>POSIÇÃO</th><th>PASILLO / COL.</th><th>TIPO</th><th>DONO DA RUA</th><th>STATUS</th><th class="num">MATERIAIS</th><th class="num">QTDD TOTAL</th></tr></thead>
+          <tbody>${filtered.map((r) => {
+            const c = parseRackCoord(r.posicao);
+            const colId = c.aisle + '|' + c.col;
+            if (prevCol !== null && colId !== prevCol) tGrp = 1 - tGrp;
+            prevCol = colId;
+            const bg = tGrp === 1 ? 'background:#f1f5f9;' : 'background:#ffffff;';
+            const items = state.matByPos.get(r.posicao.toUpperCase()) || [];
+            const totQ = items.reduce((a, b) => a + (b.qtdd || 0), 0);
+            const divMark = hasDivInPos(r.posicao) ? ' <span class="badge red">Diverg.</span>' : '';
+            return `<tr class="clickable" onclick="openPosFicha('${esc(r.posicao)}', '${esc(r.status)}')">
+              <td class="mono" style="${bg}"><strong>${esc(r.posicao)}</strong></td>
+              <td style="${bg}">${esc(c.aisle)} · Mod. ${esc(c.col)}</td><td style="${bg}">${esc(r.tipo)}</td><td style="${bg}">${esc(r.dono)}</td>
+              <td style="${bg}"><span class="badge ${r.status === 'DISPONÍVEL' ? 'green' : 'blue'}">${esc(r.status)}</span>${divMark}</td>
+              <td class="num" style="${bg}">${items.length}</td><td class="num" style="${bg}"><strong>${fmtNum(totQ)}</strong></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>`;
+      } else if (state.filters.almView === 'RACK') {
+        const aisles = {};
+        filtered.forEach((r) => {
+          const c = parseRackCoord(r.posicao);
+          if (!aisles[c.aisle]) aisles[c.aisle] = {};
+          if (!aisles[c.aisle][c.col]) aisles[c.aisle][c.col] = [];
+          aisles[c.aisle][c.col].push({ ...r, _nivel: c.nivel });
+        });
+        $('almGrid').className = '';
+        $('almGrid').innerHTML = Object.keys(aisles).sort().map((aisleName) => {
+          const colsMap = aisles[aisleName];
+          const colKeys = Object.keys(colsMap).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+          const colsHtml = colKeys.map((colKey, idx) => {
+            const zCls = idx % 2 === 0 ? 'zebra-a' : 'zebra-b';
+            const list = colsMap[colKey].sort((a, b) => a._nivel.localeCompare(b._nivel, 'pt-BR', { numeric: true }));
+            const occCnt = list.filter((r) => r.status === 'OCUPADA').length;
+            const tiles = list.map(buildTileHtml).join('');
+            return `<div class="rack-col ${zCls}"><div class="rack-col-head">Mód. ${esc(colKey)} (${occCnt}/${list.length})</div><div class="rack-levels">${tiles}</div></div>`;
+          }).join('');
+          return `<div class="rack-aisle"><div class="rack-aisle-head"><span>${esc(aisleName)}</span><span style="font-size:11px; color:var(--muted);">${colKeys.length} módulos/colunas</span></div><div class="rack-grid">${colsHtml}</div></div>`;
+        }).join('');
+      } else {
+        $('almGrid').className = 'pos-grid';
+        $('almGrid').innerHTML = filtered.map(buildTileHtml).join('');
+      }
     }
 
     function selectRua(rua) { state.filters.almRua = state.filters.almRua === rua ? '' : rua; renderArmazem(); }
@@ -1760,17 +2357,27 @@
 
     /* ================= TAB 3: KITS ================= */
     function renderKits() {
+      const kitMeta = {};
+      (state.kitsDonos || []).forEach((kd) => { kitMeta[kd.aplicacao.toUpperCase()] = kd.status; });
       const map = {};
       state.analisis.forEach((a) => {
         const k = a.aplicacao || 'SEM APLICAÇÃO';
-        if (!map[k]) map[k] = { name: k, tot: 0, acc: 0, faltas: 0, val: 0, dono: a.dono };
+        if (!map[k]) map[k] = { name: k, tot: 0, acc: 0, faltas: 0, val: 0, dono: a.dono, catStatus: kitMeta[k.toUpperCase()] || 'ACTIVO' };
         map[k].tot++;
         if (a.status === 'ACURADO') map[k].acc++;
         if (a.status === 'FALTA') map[k].faltas++;
         if (isAdmin()) map[k].val += getMatFinancialImpact(a).valLivre;
       });
       const q = state.filters.kitSearch.toUpperCase();
-      const list = Object.values(map).filter((k) => !q || k.name.toUpperCase().includes(q)).sort((a, b) => b.tot - a.tot);
+      const dF = state.filters.kitDono.toUpperCase();
+      const sF = state.filters.kitStatus;
+      const list = Object.values(map).filter((k) => {
+        if (q && !k.name.toUpperCase().includes(q)) return false;
+        if (dF && k.dono.toUpperCase() !== dF) return false;
+        if (sF === 'ACTIVO' && (k.catStatus.toUpperCase().includes('OBSOLETO') || k.dono.toUpperCase() === 'OBSOLETO')) return false;
+        if (sF === 'FALTA' && k.faltas === 0) return false;
+        return true;
+      }).sort((a, b) => b.tot - a.tot);
 
       $('kitsGrid').innerHTML = list.map((k) => {
         const pct = k.tot ? ((k.acc / k.tot) * 100).toFixed(1) : '0.0';
@@ -1803,6 +2410,30 @@
       $('kitModalBackdrop').classList.remove('hidden');
     }
     function getKitItems() { return state.analisis.filter((a) => (a.aplicacao || 'SEM APLICAÇÃO') === state.fichaKit.name); }
+
+    function exportKitPdf() {
+      const all = getKitItems();
+      if (!all.length || !window.jspdf || !window.jspdf.jsPDF) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      doc.setFontSize(13); doc.setTextColor(15, 36, 71);
+      doc.text(`STOQE PRO · Ficha do Kit: ${state.fichaKit.name}`, 10, 12);
+      doc.setFontSize(8.5); doc.setTextColor(100, 116, 139);
+      doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')} · ${all.length} materiais`, 10, 17);
+      const body = all.map((a) => {
+        const pos = (state.posByMat.get(a.material) || []).map((p) => p.posicao).join(', ') || 'SEM POSIÇÃO';
+        return [a.material, a.descricao, pos, fmtNum(a.fisico), fmtNum(a.sap), fmtNum(a.diferenca), a.status];
+      });
+      doc.autoTable({
+        head: [['MATERIAL', 'DESCRIÇÃO', 'POSIÇÕES', 'FÍSICO', 'SAP', 'DIFER.', 'STATUS']],
+        body, startY: 21, margin: { left: 8, right: 8, top: 14, bottom: 12 }, theme: 'grid',
+        styles: { fontSize: 7.5, cellPadding: 1.8, lineColor: [71, 85, 105], lineWidth: 0.2 },
+        headStyles: { fillColor: [15, 36, 71], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+        alternateRowStyles: { fillColor: [241, 245, 249] }
+      });
+      doc.save(`STOQE_Kit_${state.fichaKit.name}.pdf`);
+      showToast('PDF do Kit gerado!', 'ok');
+    }
     function renderKitFichaBody() {
       const all = getKitItems();
       let acc = 0, faltas = 0, sobras = 0, val = 0;
@@ -1860,7 +2491,8 @@
       return state.analisis.filter((a) => a.sap > 0 && a.fisico <= 0 && (!state.posByMat.has(a.material) || state.posByMat.get(a.material).length === 0));
     }
     function renderNaoEnderecado() {
-      const base = getNaoEnderecadoList();
+      const base = getNaoEnderecadoList().map((a) => ({ ...a, valSap: getMatFinancialImpact(a).valLivre }));
+      $('noeValHeader').classList.toggle('hidden', !isAdmin());
       const byApp = {}, byDono = {};
       base.forEach((a) => { byApp[a.aplicacao] = (byApp[a.aplicacao] || 0) + 1; byDono[a.dono] = (byDono[a.dono] || 0) + 1; });
       const topApps = Object.entries(byApp).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -1879,7 +2511,8 @@
         if (q && !(a.material.toUpperCase().includes(q) || a.descricao.toUpperCase().includes(q) || a.aplicacao.toUpperCase().includes(q) || a.dono.toUpperCase().includes(q))) return false;
         return true;
       });
-      if (state.filters.noeSort === 'SAP_DESC') filtered.sort((a, b) => b.sap - a.sap);
+      if (state.filters.noeSort === 'VAL_DESC') filtered.sort((a, b) => b.valSap - a.valSap);
+      else if (state.filters.noeSort === 'SAP_DESC') filtered.sort((a, b) => b.sap - a.sap);
       else if (state.filters.noeSort === 'DONO_ASC') filtered.sort((a, b) => a.dono.localeCompare(b.dono, 'pt-BR'));
       else filtered.sort((a, b) => a.material.localeCompare(b.material, 'pt-BR'));
       const limit = 100, maxPage = Math.max(1, Math.ceil(filtered.length / limit));
@@ -1892,6 +2525,7 @@
         <td class="nw">${esc(a.aplicacao)}</td><td class="nw">${esc(a.dono)}</td>
         <td class="num">${fmtNum(a.sap)}</td><td class="num">${fmtNum(a.fisico)}</td>
         <td class="num" style="font-weight:700; color:${a.diferenca < 0 ? '#dc2626' : '#16a34a'};">${fmtNum(a.diferenca)}</td>
+        ${isAdmin() ? `<td class="num"><strong>${fmtBRL(a.valSap)}</strong></td>` : ''}
         <td class="nw"><button class="btn btn-primary btn-sm" type="button" onclick="startPutaway('${esc(a.material)}', ${a.sap})">+ Endereçar</button></td>
       </tr>`).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:20px;">Nenhum material encontrado.</td></tr>';
 
@@ -1914,27 +2548,58 @@
     }
 
     /* ================= TAB 5: CONSULTAS & DRAWER ================= */
+
+    function matchNumCond(val, expr) {
+      const e = String(expr || '').trim().replace(',', '.');
+      if (!e) return true;
+      const m = e.match(/^(>=|<=|>|<|=)?\s*(-?\d+(?:\.\d+)?)$/);
+      if (!m) return String(val).includes(e);
+      const op = m[1] || '=';
+      const target = Number(m[2]);
+      if (op === '>') return val > target;
+      if (op === '<') return val < target;
+      if (op === '>=') return val >= target;
+      if (op === '<=') return val <= target;
+      return Math.abs(val - target) < 0.0001;
+    }
+    function toggleConSel(mat, checked) {
+      if (checked) state.filters.conSelected.add(mat);
+      else state.filters.conSelected.delete(mat);
+      updateConSelBar();
+    }
+    function updateConSelBar() {
+      const sz = state.filters.conSelected.size;
+      $('conSelBar').classList.toggle('hidden', sz === 0);
+      $('conSelCount').textContent = `${sz} selecionado(s)`;
+    }
+
     function getConsultasFiltered() {
       const q = state.filters.conSearch.toUpperCase();
       const expanded = [];
       const ruaF = state.filters.conRua;
+      const multiTerms = q.includes(',') || q.includes(';') ? q.split(/[,;\s]+/).filter(Boolean) : null;
+      const matchQuery = (a, pos) => {
+        if (!q) return true;
+        if (multiTerms && multiTerms.length > 1) return multiTerms.some((t) => a.material.toUpperCase().includes(t));
+        return a.material.toUpperCase().includes(q) || a.descricao.toUpperCase().includes(q) || a.dono.toUpperCase().includes(q) || a.aplicacao.toUpperCase().includes(q) || (pos && pos.toUpperCase().includes(q));
+      };
+
       state.analisis.forEach((a) => {
         if (state.filters.conMine && a.dono.toUpperCase() !== state.user.usuario.toUpperCase()) return;
         if (state.filters.conStatus && a.status !== state.filters.conStatus) return;
+        if (state.filters.conBloqOnly && ((a.bloqueado || 0) + (a.controleQualidade || 0)) <= 0) return;
         if (state.filters.conApp && a.aplicacao !== state.filters.conApp) return;
         if (state.filters.conDono && a.dono !== state.filters.conDono) return;
 
         const posList = state.posByMat.get(a.material) || [];
         if (!posList.length) {
           if (ruaF) return;
-          const row = { ...a, posicao: 'NÃO ENDEREÇADO', qtddPos: 0 };
-          if (!q || a.material.toUpperCase().includes(q) || a.descricao.toUpperCase().includes(q) || a.dono.toUpperCase().includes(q) || a.aplicacao.toUpperCase().includes(q)) expanded.push(row);
+          if (matchQuery(a, '')) expanded.push({ ...a, posicao: 'SEM POSIÇÃO', qtddPos: 0 });
         } else {
           posList.forEach((p) => {
             const pRua = p.posicao.split('-')[0] || '';
             if (ruaF && pRua !== ruaF) return;
-            const row = { ...a, posicao: p.posicao, qtddPos: p.qtdd };
-            if (!q || a.material.toUpperCase().includes(q) || a.descricao.toUpperCase().includes(q) || a.dono.toUpperCase().includes(q) || a.aplicacao.toUpperCase().includes(q) || p.posicao.toUpperCase().includes(q)) expanded.push(row);
+            if (matchQuery(a, p.posicao)) expanded.push({ ...a, posicao: p.posicao, qtddPos: p.qtdd });
           });
         }
       });
@@ -1962,15 +2627,49 @@
       if (state.filters.conPage > maxPage) state.filters.conPage = maxPage;
       const rows = filtered.slice((state.filters.conPage - 1) * limit, state.filters.conPage * limit);
 
-      $('conTbody').innerHTML = rows.map((r) => `<tr class="clickable" onclick="openMaterialDrawer('${esc(r.material)}')">
-        <td class="mono"><strong>${esc(r.material)}</strong></td>
-        <td class="desc-cell" title="${esc(r.descricao)}">${esc(r.descricao)}</td>
-        <td class="mono"><strong>${esc(r.posicao)}</strong></td>
-        <td class="num"><strong>${fmtNum(r.qtddPos)}</strong></td>
-        <td class="num">${fmtNum(r.fisico)}</td><td class="num">${fmtNum(r.sap)}</td>
-        <td class="num" style="font-weight:700; color:${r.diferenca < 0 ? '#dc2626' : r.diferenca > 0 ? '#d97706' : '#16a34a'};">${fmtNum(r.diferenca)}</td>
-        <td class="nw">${esc(r.dono)}</td><td class="nw">${esc(r.aplicacao)}</td><td class="nw">${statusBadge(r.status)}</td>
-      </tr>`).join('') || '<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:20px;">Nenhum registro encontrado.</td></tr>';
+      // Contadores de Status & Mini resumo
+      const uniqMats = new Set(filtered.map((r) => r.material));
+      const accUniq = [...uniqMats].filter((m) => { const x = state.analisisByMat.get(m); return x && x.status === 'ACURADO'; }).length;
+      const accUniqPct = uniqMats.size ? ((accUniq / uniqMats.size) * 100).toFixed(1) : '0.0';
+      updateConAdvBadge();
+      $('conMiniSummary').innerHTML = `<strong>${fmtNum(uniqMats.size)}</strong> materiais únicos · <strong>${fmtNum(filtered.length)}</strong> linhas/posições · <strong>${accUniqPct}%</strong> acurado neste recorte`;
+
+      const stCounts = { '': state.analisis.length, ACURADO: 0, FALTA: 0, SOBRA: 0, 'SOBRA SSS': 0 };
+      state.analisis.forEach((a) => { if (stCounts[a.status] !== undefined) stCounts[a.status]++; });
+      document.querySelectorAll('#conStatusPills .filter-pill').forEach((b) => {
+        const st = b.dataset.status;
+        const label = st || 'Todos';
+        b.textContent = `${label} (${fmtNum(stCounts[st] || 0)})`;
+      });
+
+      document.querySelectorAll('th[data-csort]').forEach((th) => {
+        const k = th.dataset.csort;
+        const base = th.textContent.replace(/ [▲▼]$/, '');
+        th.textContent = state.filters.conSortKey === k ? `${base} ${state.filters.conSortDir === 1 ? '▲' : '▼'}` : base;
+      });
+      let prevMat = null, conGrp = 0;
+      $('conTbody').innerHTML = rows.map((r) => {
+        if (prevMat !== null && r.material !== prevMat) conGrp = 1 - conGrp;
+        prevMat = r.material;
+        const bgStyle = conGrp === 1 ? 'background:#f1f5f9;' : 'background:#ffffff;';
+        const isChk = state.filters.conSelected.has(r.material) ? 'checked' : '';
+        const impTip = isAdmin() && r.impactoBrl ? `title="Impacto: ${fmtBRL(r.impactoBrl)}"` : '';
+        const posCell = r.posicao === 'SEM POSIÇÃO'
+          ? '<span class="badge amber">SEM POSIÇÃO</span>'
+          : `<strong class="cell-link" title="Abrir Ficha da Posição" onclick="event.stopPropagation(); openPosFicha('${esc(r.posicao)}', 'OCUPADA')">${esc(r.posicao)}</strong>`;
+        return `<tr class="clickable" onclick="openMaterialDrawer('${esc(r.material)}')">
+          <td style="${bgStyle} text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" class="con-row-chk" value="${esc(r.material)}" ${isChk} onchange="toggleConSel('${esc(r.material)}', this.checked)" /></td>
+          <td class="mono" style="${bgStyle}"><strong>${esc(r.material)}</strong><button class="copy-mini" type="button" title="Copiar código" onclick="copyCode('${esc(r.material)}', event)">⧉</button></td>
+          <td class="desc-cell" style="${bgStyle}" title="${esc(r.descricao)}">${esc(r.descricao)}</td>
+          <td class="mono" style="${bgStyle}">${posCell}</td>
+          <td class="num" style="${bgStyle}"><strong>${fmtNum(r.qtddPos)}</strong></td>
+          <td class="num" style="${bgStyle}">${fmtNum(r.fisico)}</td><td class="num" style="${bgStyle}">${fmtNum(r.sap)}</td>
+          <td class="num" ${impTip} style="${bgStyle} font-weight:700; color:${r.diferenca < 0 ? '#dc2626' : r.diferenca > 0 ? '#d97706' : '#16a34a'};">${fmtNum(r.diferenca)}</td>
+          <td class="nw" style="${bgStyle}">${esc(r.dono)}</td>
+          <td class="nw" style="${bgStyle}"><span class="cell-link" title="Abrir Ficha do Kit" onclick="event.stopPropagation(); openKitFicha('${esc(r.aplicacao)}')">${esc(r.aplicacao)}</span></td>
+          <td class="nw" style="${bgStyle}">${statusBadge(r.status)}${((r.bloqueado || 0) + (r.controleQualidade || 0)) > 0 ? ' <span class="badge purple" title="Possui saldo Bloqueado ou em CQ no SAP">Bloq/CQ</span>' : ''}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:20px;">Nenhum registro encontrado.</td></tr>';
 
       $('conMobile').innerHTML = rows.map((r) => `<div class="m-card" onclick="openMaterialDrawer('${esc(r.material)}')">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><strong class="mono">${esc(r.material)}</strong>${statusBadge(r.status)}</div>
@@ -1979,7 +2678,8 @@
         <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);"><span>Físico: <strong>${fmtNum(r.fisico)}</strong> · SAP: <strong>${fmtNum(r.sap)}</strong></span><span>${esc(r.dono)}</span></div>
       </div>`).join('');
 
-      $('conPag').innerHTML = `<span>Exibindo ${rows.length} de ${fmtNum(filtered.length)} registros</span>
+      const sumPosQ = filtered.reduce((a, r) => a + (r.qtddPos || 0), 0);
+      $('conPag').innerHTML = `<span>Exibindo ${rows.length} de ${fmtNum(filtered.length)} registros · Soma Qtdd Pos.: <strong>${fmtNum(sumPosQ)}</strong></span>
         <div style="display:flex; gap:6px; align-items:center;"><button class="btn btn-outline btn-sm" type="button" ${state.filters.conPage <= 1 ? 'disabled' : ''} onclick="changeConPage(-1)">Anterior</button><span>Pág. ${state.filters.conPage} / ${maxPage}</span><button class="btn btn-outline btn-sm" type="button" ${state.filters.conPage >= maxPage ? 'disabled' : ''} onclick="changeConPage(1)">Próxima</button></div>`;
     }
     function changeConPage(delta) { state.filters.conPage += delta; renderConsultas(); }
@@ -2049,6 +2749,314 @@
       setSolOp('APAGAR'); selectSolMaterial(material); switchTab('sol');
     }
 
+
+
+    /* ================= IA STOQE (2 MODOS: ADMIN vs SEPARADOR + GEMINI) ================= */
+    function openAiModal() {
+      const admin = isAdmin();
+      const me = state.user ? state.user.usuario : '';
+      $('aiModeSub').textContent = admin
+        ? 'Modo ADMIN · Visão Global, Financeira (R$) e Gemini 3.5 Flash-Lite (API v1)'
+        : `Modo SEPARADOR (${me}) · Suas Ruas, Itens e Gemini 3.5 Flash-Lite (API v1)`;
+
+      const chips = admin
+        ? [
+            ['Acuracidade geral', 'acuracidade geral'],
+            ['Itens acurados', 'acurado'],
+            ['Top 10 faltas (R$)', 'top faltas'],
+            ['Valor em estoque', 'valor em estoque'],
+            ['Ocupação das ruas', 'ocupação das ruas'],
+            ['Solicitações pendentes', 'pendentes'],
+            ['Bloqueados / CQ', 'bloqueados'],
+            ['Livres no COFRE', 'livres no COFRE']
+          ]
+        : [
+            ['Meu plano de hoje', 'meu plano de hoje'],
+            ['Minhas faltas', 'minhas faltas'],
+            ['Minhas sobras', 'minhas sobras'],
+            ['Meus acurados', 'meus acurados'],
+            ['Meus sem endereço', 'meus sem posição'],
+            ['Livres nas minhas ruas', 'livres nas minhas ruas'],
+            ['Minhas solicitações', 'minhas solicitações']
+          ];
+
+      $('aiChipsRow').innerHTML = chips.map(([lbl, q]) => `<button class="ai-chip" type="button" onclick="runAiQuery('${esc(q)}')">${esc(lbl)}</button>`).join('');
+      $('aiBackdrop').classList.remove('hidden');
+      renderAiDiag();
+      renderAiBrief();
+      if (!admin) runAiQuery('meu plano de hoje');
+      setTimeout(() => $('aiQueryInput').focus(), 40);
+    }
+
+    function switchAiTab(tab) {
+      document.querySelectorAll('#aiTabsRow .filter-pill').forEach((b) => b.classList.toggle('active', b.dataset.aitab === tab));
+      $('aiPanelAsk').classList.toggle('hidden', tab !== 'ask');
+      $('aiPanelDiag').classList.toggle('hidden', tab !== 'diag');
+      $('aiPanelBrief').classList.toggle('hidden', tab !== 'brief');
+    }
+
+    function renderAiMatchedTable(matchedType, rows, totalMatched) {
+      if (!rows || !rows.length) return '';
+      const totalInfo = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; margin-bottom:6px; font-size:12px; color:#475569; font-weight:700;">
+        <span>📋 Lista completa: ${fmtNum(rows.length)} de ${fmtNum(totalMatched != null ? totalMatched : rows.length)} registro(s)</span>
+        <span style="font-weight:500; color:#64748b;">Clique em uma linha para abrir os detalhes</span>
+      </div>`;
+
+      if (matchedType === 'RUAS') {
+        return `${totalInfo}<div class="table-wrap" style="max-height:420px; overflow:auto;">
+          <table style="width:100%; table-layout:auto;">
+            <thead><tr><th class="nw">POSIÇÃO</th><th class="nw">RUA</th><th>TIPO</th><th>DONO</th><th class="nw">STATUS</th></tr></thead>
+            <tbody>${rows.map((r) => `<tr class="clickable" onclick="$('aiBackdrop').classList.add('hidden'); openPosFicha('${esc(r.posicao)}','${esc(r.status)}')"><td class="mono nw"><strong>${esc(r.posicao)}</strong></td><td class="nw">Rua ${esc(r.rua)}</td><td>${esc(r.tipo)}</td><td>${esc(r.dono)}</td><td class="nw"><span class="badge ${r.status === 'DISPONÍVEL' ? 'green' : 'blue'}">${esc(r.status)}</span></td></tr>`).join('')}</tbody>
+          </table></div>`;
+      }
+      if (matchedType === 'SOLICITACOES') {
+        return `${totalInfo}<div class="table-wrap" style="max-height:420px; overflow:auto;">
+          <table style="width:100%; table-layout:auto;">
+            <thead><tr><th class="nw">MATERIAL</th><th class="nw">OPERAÇÃO</th><th>DE → PARA</th><th class="num nw">QTDD</th><th>SOLICITANTE</th><th class="nw">STATUS</th></tr></thead>
+            <tbody>${rows.map((s) => `<tr><td class="mono nw"><strong>${esc(s.material)}</strong></td><td class="nw"><span class="badge blue">${esc(s.operacao)}</span></td><td class="mono" style="white-space:normal; word-break:break-word;">${esc(s.de)} → ${esc(s.para)}</td><td class="num nw">${fmtNum(s.qtdd)}</td><td class="nw">${esc(s.solicitante)}</td><td class="nw">${esc(s.status)}</td></tr>`).join('')}</tbody>
+          </table></div>`;
+      }
+      const adm = isAdmin();
+      return `${totalInfo}<div class="table-wrap" style="max-height:420px; overflow:auto;">
+        <table style="width:100%; table-layout:auto;">
+          <thead><tr><th class="nw">MATERIAL</th><th style="min-width:220px;">DESCRIÇÃO</th><th style="min-width:140px;">POSIÇÕES</th><th class="num nw">FÍSICO</th><th class="num nw">SAP</th><th class="num nw">DIFER.</th>${adm ? '<th class="num nw">IMPACTO</th>' : ''}<th class="nw">STATUS</th></tr></thead>
+          <tbody>${rows.map((a) => `<tr class="clickable" onclick="$('aiBackdrop').classList.add('hidden'); openMaterialDrawer('${esc(a.material)}')"><td class="mono nw"><strong>${esc(a.material)}</strong></td><td style="white-space:normal; word-break:break-word; line-height:1.35;">${esc(a.descricao)}</td><td class="mono" style="white-space:normal; word-break:break-word; line-height:1.35;">${esc(a.posicoes)}</td><td class="num nw">${fmtNum(a.fisico)}</td><td class="num nw">${fmtNum(a.sap)}</td><td class="num nw"><strong>${fmtNum(a.diferenca)}</strong></td>${adm ? `<td class="num nw">${fmtBRL(a.impactoBrl || 0)}</td>` : ''}<td class="nw">${statusBadge(a.status)}</td></tr>`).join('')}</tbody>
+        </table></div>`;
+    }
+
+    async function askGeminiServer(questionText) {
+      const q = (questionText || $('aiQueryInput').value).trim();
+      if (!q) { showToast('Digite uma pergunta para o Gemini.', 'err'); return; }
+      const out = $('aiAskOutput');
+      out.innerHTML = `<div style="display:flex; align-items:center; gap:8px; color:var(--blue-600); font-weight:700;">✨ Filtrando dados exatos e consultando Gemini 3.5 Flash-Lite (${isAdmin() ? 'Modo ADMIN' : 'Modo SEPARADOR'})...</div>`;
+      $('aiGeminiBtn').disabled = true;
+      try {
+        const res = await apiCall('AI_ASK', { question: q });
+        const diagHtml = res.geminiError
+          ? `<div class="error-box" style="margin-bottom:10px;"><strong>⚠ Diagnóstico API Gemini:</strong> ${esc(res.geminiError)}</div>`
+          : '';
+        const badge = res.source === 'GEMINI'
+          ? `<span class="badge blue" style="margin-bottom:6px;">✨ Gemini 3.5 Flash-Lite (${esc(res.mode)}) · ${esc(res.filterCriteria || '')} (${fmtNum(res.totalMatched)} registros)</span>`
+          : `<span class="badge slate" style="margin-bottom:6px;">Filtro Estrito Local (${esc(res.mode)}) · ${esc(res.filterCriteria || '')} (${fmtNum(res.totalMatched)} registros)</span>`;
+        const formatted = esc(res.answer || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        const tableHtml = renderAiMatchedTable(res.matchedType, res.matchedRows, res.totalMatched);
+        out.innerHTML = `${diagHtml}${badge}<div style="margin-top:4px;">${formatted}</div>${tableHtml}`;
+      } catch (err) {
+        out.innerHTML = `<div class="error-box" style="margin:0;"><strong>⚠ Erro na chamada ao servidor:</strong> ${esc(err.message)}</div>`;
+      } finally {
+        $('aiGeminiBtn').disabled = false;
+      }
+    }
+
+    function runAiQuery(preset) {
+      if (preset) $('aiQueryInput').value = preset;
+      const q = $('aiQueryInput').value.trim();
+      if (!q) return;
+      const uq = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+      const out = $('aiAskOutput');
+      const admin = isAdmin();
+      const me = state.user.usuario.toUpperCase();
+      const baseAnalisis = admin ? state.analisis : state.analisis.filter((a) => a.dono.toUpperCase() === me);
+      const baseRuas = admin ? state.ruas : state.ruas.filter((r) => (r.dono || '').toUpperCase() === me);
+
+      const donos = [...new Set(state.analisis.map((a) => a.dono).filter(Boolean))];
+      const matchedDono = donos.find((d) => uq.includes(d.toUpperCase()));
+      const apps = [...new Set(state.analisis.map((a) => a.aplicacao).filter(Boolean))];
+      const matchedApp = apps.find((ap) => ap.length >= 2 && uq.includes(ap.toUpperCase()));
+      const ruasList = [...new Set(state.ruas.map((r) => r.rua).filter(Boolean))];
+      const matchedRua = ruasList.find((r) => new RegExp('\\b' + r + '\\b').test(uq) || uq.includes('RUA ' + r));
+      const wantMine = uq.includes('MEU') || uq.includes('MINHA') || !admin;
+
+      // 1. Plano do dia para SEPARADOR
+      if (uq.includes('PLANO') || uq.includes('HOJE')) {
+        const tot = baseAnalisis.length || 1;
+        const acc = baseAnalisis.filter((a) => a.status === 'ACURADO').length;
+        const fal = baseAnalisis.filter((a) => a.status === 'FALTA').length;
+        const sob = baseAnalisis.filter((a) => a.status === 'SOBRA' || a.status === 'SOBRA SSS').length;
+        const noPos = baseAnalisis.filter((a) => a.sap > 0 && a.fisico <= 0 && (!state.posByMat.has(a.material) || state.posByMat.get(a.material).length === 0)).length;
+        const myFree = baseRuas.filter((r) => r.status === 'DISPONÍVEL').length;
+        const myRuasNames = [...new Set(baseRuas.map((r) => 'Rua ' + r.rua))].sort().join(', ') || 'Nenhuma rua vinculada';
+        out.innerHTML = `<strong>Olá, ${esc(state.user.usuario)}!</strong> Aqui está seu resumo operacional agora:<br><br>
+          • <strong>Sua Acuracidade:</strong> ${((acc / tot) * 100).toFixed(1)}% (${fmtNum(acc)} de ${fmtNum(baseAnalisis.length)} itens)<br>
+          • <strong>Divergências para conferir:</strong> ${fmtNum(fal)} faltas e ${fmtNum(sob)} sobras/SSS<br>
+          • <strong>Sem posição (SAP &gt; 0):</strong> ${fmtNum(noPos)} itens aguardando endereçamento<br>
+          • <strong>Suas Ruas (${esc(myRuasNames)}):</strong> ${fmtNum(myFree)} posições livres disponíveis`;
+        return;
+      }
+
+      // 2. Valor em estoque (ADMIN only)
+      if (uq.includes('VALOR') || uq.includes('DINHEIRO') || uq.includes('R$')) {
+        if (!admin) {
+          out.innerHTML = '🔒 Informações financeiras (R$) são visíveis apenas no <strong>Modo ADMIN</strong>.';
+          return;
+        }
+        const totVal = state.deposito.reduce((acc, d) => acc + (d.valLivre || 0), 0);
+        const totBloq = state.deposito.reduce((acc, d) => acc + (d.valBloq || 0), 0);
+        const byApp = {};
+        state.analisis.forEach((a) => { byApp[a.aplicacao] = (byApp[a.aplicacao] || 0) + getMatFinancialImpact(a).valLivre; });
+        const topApps = Object.entries(byApp).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        out.innerHTML = `<strong>Valor Total em Estoque (SAP Livre): ${fmtBRL(totVal)}</strong> · Bloqueado: ${fmtBRL(totBloq)}
+          <div class="table-wrap" style="max-height:220px; margin-top:8px;"><table><thead><tr><th>APLICAÇÃO</th><th class="num">VALOR LIVRE (R$)</th></tr></thead><tbody>
+          ${topApps.map(([k, v]) => `<tr><td><strong>${esc(k)}</strong></td><td class="num"><strong>${fmtBRL(v)}</strong></td></tr>`).join('')}
+          </tbody></table></div>`;
+        return;
+      }
+
+      // 3. Ocupação das ruas
+      if (uq.includes('OCUPAC') || uq.includes('OCUPADA')) {
+        const targetRuas = wantMine && !admin ? baseRuas : state.ruas;
+        const byR = {};
+        targetRuas.forEach((r) => {
+          if (matchedRua && r.rua !== matchedRua) return;
+          if (!byR[r.rua]) byR[r.rua] = { rua: r.rua, dono: r.dono, tot: 0, ocup: 0, disp: 0 };
+          byR[r.rua].tot++;
+          if (r.status === 'OCUPADA') byR[r.rua].ocup++; else byR[r.rua].disp++;
+        });
+        const listR = Object.values(byR).sort((a, b) => a.rua.localeCompare(b.rua));
+        out.innerHTML = `<strong>Ocupação por Rua (${listR.length} ruas):</strong>
+          <div class="table-wrap" style="max-height:240px; margin-top:8px;"><table><thead><tr><th>RUA</th><th>DONO</th><th class="num">OCUPADAS</th><th class="num">LIVRES</th><th class="num">% OCUP.</th></tr></thead><tbody>
+          ${listR.map((r) => `<tr><td><strong>Rua ${esc(r.rua)}</strong></td><td>${esc(r.dono)}</td><td class="num">${r.ocup}</td><td class="num" style="color:#16a34a; font-weight:700;">${r.disp}</td><td class="num"><strong>${r.tot ? Math.round((r.ocup / r.tot) * 100) : 0}%</strong></td></tr>`).join('')}
+          </tbody></table></div>`;
+        return;
+      }
+
+      // 4. Livres / Vazias
+      if (uq.includes('LIVRE') || uq.includes('VAZIA') || uq.includes('DISPONIVEL')) {
+        const scope = (wantMine && !admin) ? baseRuas : state.ruas;
+        const free = scope.filter((r) => r.status === 'DISPONÍVEL' && (!matchedRua || r.rua === matchedRua) && (!matchedDono || (r.dono || '').toUpperCase() === matchedDono.toUpperCase()));
+        out.innerHTML = `<strong>${fmtNum(free.length)} posições livres encontradas</strong>${matchedRua ? ' na Rua ' + esc(matchedRua) : ''}${matchedDono ? ' (Dono: ' + esc(matchedDono) + ')' : ''}.<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;">${free.map((r) => `<button class="btn btn-outline btn-sm" type="button" onclick="$('aiBackdrop').classList.add('hidden'); openPosFicha('${esc(r.posicao)}','DISPONÍVEL')">${esc(r.posicao)} (${esc(r.tipo)})</button>`).join('')}</div>`;
+        return;
+      }
+
+      // 5. Pendentes
+      if (uq.includes('PENDENTE') || uq.includes('SOLICITAC')) {
+        const pends = state.solicitudes.filter((s) => s.status === 'PENDENTE' && (admin || s.solicitante.toUpperCase() === me));
+        out.innerHTML = `<strong>${fmtNum(pends.length)} solicitações pendentes</strong> no momento.<div style="margin-top:8px;">${pends.map((s) => `<div>• <strong>${esc(s.material)}</strong> (${esc(s.tipoOperacao)}: ${esc(s.posicao || 'NOVO')} → ${esc(s.posicaoNova)}) · ${esc(s.solicitante)}</div>`).join('') || 'Nenhuma pendência.'}</div>`;
+        return;
+      }
+
+      // 6. Bloqueados / CQ
+      if (uq.includes('BLOQ') || uq.includes('QUALIDADE') || uq.includes('CQ')) {
+        const list = baseAnalisis.filter((a) => ((a.bloqueado || 0) + (a.controleQualidade || 0)) > 0);
+        out.innerHTML = `<strong>${fmtNum(list.length)} materiais com saldo em Bloqueado ou Controle de Qualidade:</strong><div class="table-wrap" style="max-height:240px; margin-top:8px;"><table><thead><tr><th>MATERIAL</th><th>DESCRIÇÃO</th><th class="num">CQ</th><th class="num">BLOQ.</th></tr></thead><tbody>${list.map((a) => `<tr class="clickable" onclick="$('aiBackdrop').classList.add('hidden'); openMaterialDrawer('${esc(a.material)}')"><td class="mono"><strong>${esc(a.material)}</strong></td><td>${esc(a.descricao)}</td><td class="num">${fmtNum(a.controleQualidade)}</td><td class="num">${fmtNum(a.bloqueado)}</td></tr>`).join('')}</tbody></table></div>`;
+        return;
+      }
+
+      // 7. Sem posição
+      if (uq.includes('SEM POSIC') || uq.includes('SEM ENDEREC') || uq.includes('NAO ENDEREC')) {
+        const list = baseAnalisis.filter((a) => a.sap > 0 && a.fisico <= 0 && (!state.posByMat.has(a.material) || state.posByMat.get(a.material).length === 0));
+        out.innerHTML = `<strong>${fmtNum(list.length)} materiais com saldo SAP &gt; 0 e sem posição em ENDERECOS.</strong> <button class="btn btn-primary btn-sm" style="margin-left:8px;" onclick="$('aiBackdrop').classList.add('hidden'); switchTab('noe')">Abrir Não Endereçado</button>`;
+        return;
+      }
+
+      // 8. Acurado / Acuracidade / Falta / Sobra / Dono / Kit
+      const wantAcurado = uq.includes('ACURAD') || uq.includes('PRECIS') || uq === 'OK';
+      const wantFalta = uq.includes('FALTA');
+      const wantSobra = uq.includes('SOBRA');
+      if (wantAcurado || wantFalta || wantSobra || uq.includes('IMPACTO') || matchedDono || matchedApp) {
+        const scope = (admin && matchedDono) ? state.analisis : baseAnalisis;
+        const scoped = scope.filter((a) => {
+          if (matchedDono && a.dono.toUpperCase() !== matchedDono.toUpperCase()) return false;
+          if (matchedApp && a.aplicacao.toUpperCase() !== matchedApp.toUpperCase()) return false;
+          if (wantAcurado && a.status !== 'ACURADO') return false;
+          if (wantFalta && a.status !== 'FALTA') return false;
+          if (wantSobra && a.status !== 'SOBRA' && a.status !== 'SOBRA SSS') return false;
+          return true;
+        }).map((a) => ({ ...a, imp: admin ? getMatFinancialImpact(a).impact : 0 })).sort((a, b) => b.imp - a.imp || Math.abs(b.diferenca) - Math.abs(a.diferenca) || b.fisico - a.fisico);
+
+        const totBase = scope.filter((a) => (!matchedDono || a.dono.toUpperCase() === matchedDono.toUpperCase()) && (!matchedApp || a.aplicacao.toUpperCase() === matchedApp.toUpperCase())).length || 1;
+        const pct = ((scoped.length / totBase) * 100).toFixed(1);
+        const totImp = scoped.reduce((acc, x) => acc + x.imp, 0);
+
+        out.innerHTML = `<strong>${fmtNum(scoped.length)} materiais (${pct}% do recorte)</strong>${matchedDono ? ' · Dono: ' + esc(matchedDono) : ''}${matchedApp ? ' · Kit: ' + esc(matchedApp) : ''}${admin && totImp > 0 ? ' · Impacto: <strong>' + fmtBRL(totImp) + '</strong>' : ''}.
+          <div class="table-wrap" style="max-height:240px; margin-top:8px;"><table><thead><tr><th>MATERIAL</th><th>DESCRIÇÃO</th><th class="num">FÍSICO</th><th class="num">SAP</th><th class="num">DIFER.</th>${admin ? '<th class="num">IMPACTO</th>' : ''}<th>STATUS</th></tr></thead><tbody>
+          ${scoped.map((a) => `<tr class="clickable" onclick="$('aiBackdrop').classList.add('hidden'); openMaterialDrawer('${esc(a.material)}')"><td class="mono"><strong>${esc(a.material)}</strong></td><td>${esc(a.descricao)}</td><td class="num">${fmtNum(a.fisico)}</td><td class="num">${fmtNum(a.sap)}</td><td class="num"><strong>${fmtNum(a.diferenca)}</strong></td>${admin ? `<td class="num">${fmtBRL(a.imp)}</td>` : ''}<td>${statusBadge(a.status)}</td></tr>`).join('')}
+          </tbody></table></div>`;
+        return;
+      }
+
+      // 9. Busca direta por código ou descrição
+      const hits = baseAnalisis.filter((a) => a.material.toUpperCase().includes(uq) || a.descricao.toUpperCase().includes(uq));
+      if (hits.length) {
+        out.innerHTML = `<strong>${hits.length} resultado(s) para "${esc(q)}":</strong><div style="margin-top:8px;">${hits.map((a) => `<div style="padding:6px 0; border-bottom:1px solid #e2e8f0; cursor:pointer;" onclick="$('aiBackdrop').classList.add('hidden'); openMaterialDrawer('${esc(a.material)}')"><strong class="mono">${esc(a.material)}</strong> · ${esc(a.descricao)} · Físico: <strong>${fmtNum(a.fisico)}</strong> / SAP: <strong>${fmtNum(a.sap)}</strong> ${statusBadge(a.status)}</div>`).join('')}</div>`;
+      } else {
+        // Pergunta aberta -> envia automaticamente para o Gemini 3.5 Flash-Lite no servidor!
+        askGeminiServer(q);
+      }
+    }
+
+    function renderAiDiag() {
+      const admin = isAdmin();
+      const me = state.user.usuario.toUpperCase();
+      const baseAnalisis = admin ? state.analisis : state.analisis.filter((a) => a.dono.toUpperCase() === me);
+
+      const frag = baseAnalisis
+        .map((a) => ({ ...a, pos: state.posByMat.get(a.material) || [] }))
+        .filter((a) => a.pos.length >= 3)
+        .sort((a, b) => b.pos.length - a.pos.length)
+        .slice(0, 15);
+
+      const swaps = [];
+      state.matByPos.forEach((items, pos) => {
+        if (items.length < 2) return;
+        const rInfo = state.ruaMap.get(pos.toUpperCase());
+        if (!admin && (!rInfo || (rInfo.dono || '').toUpperCase() !== me)) return;
+        const faltas = items.filter((it) => { const m = state.analisisByMat.get(it.material); return m && m.status === 'FALTA'; });
+        const sobras = items.filter((it) => { const m = state.analisisByMat.get(it.material); return m && (m.status === 'SOBRA' || m.status === 'SOBRA SSS'); });
+        if (faltas.length && sobras.length) swaps.push({ pos, faltas: faltas.length, sobras: sobras.length });
+      });
+
+      $('aiDiagOutput').innerHTML = `
+        <div class="split-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title" style="margin-bottom:6px;">Consolidação (${frag.length} itens em 3+ posições)</div>
+            <div class="card-sub" style="margin-bottom:10px;">${admin ? 'Todo o depósito' : 'Seus materiais'} — unificar libera espaço nas ruas</div>
+            <div class="table-wrap" style="max-height:280px;"><table><thead><tr><th>MATERIAL</th><th>DESCRIÇÃO</th><th class="num">POSIÇÕES</th><th class="num">FÍSICO</th></tr></thead><tbody>
+              ${frag.map((a) => `<tr class="clickable" onclick="$('aiBackdrop').classList.add('hidden'); openMaterialDrawer('${esc(a.material)}')"><td class="mono"><strong>${esc(a.material)}</strong></td><td class="desc-cell">${esc(a.descricao)}</td><td class="num"><strong>${a.pos.length}</strong></td><td class="num">${fmtNum(a.fisico)}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center; padding:16px;">Nenhum item fragmentado.</td></tr>'}
+            </tbody></table></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title" style="margin-bottom:6px;">Possíveis Trocas / Erros (${swaps.length})</div>
+            <div class="card-sub" style="margin-bottom:10px;">Posições ${admin ? 'no depósito' : 'nas suas ruas'} com FALTA e SOBRA juntas</div>
+            <div class="table-wrap" style="max-height:280px;"><table><thead><tr><th>POSIÇÃO</th><th class="num">FALTAS</th><th class="num">SOBRAS</th></tr></thead><tbody>
+              ${swaps.slice(0, 20).map((s) => `<tr class="clickable" onclick="$('aiBackdrop').classList.add('hidden'); openPosFicha('${esc(s.pos)}','OCUPADA')"><td class="mono"><strong>${esc(s.pos)}</strong></td><td class="num" style="color:#dc2626; font-weight:700;">${s.faltas}</td><td class="num" style="color:#d97706; font-weight:700;">${s.sobras}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center; padding:16px;">Nenhuma troca suspeita detectada.</td></tr>'}
+            </tbody></table></div>
+          </div>
+        </div>`;
+    }
+
+    function renderAiBrief() {
+      const admin = isAdmin();
+      const me = state.user.usuario.toUpperCase();
+      const scopeAn = admin ? state.analisis : state.analisis.filter((a) => a.dono.toUpperCase() === me);
+      const scopeRuas = admin ? state.ruas : state.ruas.filter((r) => (r.dono || '').toUpperCase() === me);
+
+      const tot = scopeAn.length || 1;
+      const acc = scopeAn.filter((a) => a.status === 'ACURADO').length;
+      const fal = scopeAn.filter((a) => a.status === 'FALTA').length;
+      const sob = scopeAn.filter((a) => a.status === 'SOBRA' || a.status === 'SOBRA SSS').length;
+      const pend = state.solicitudes.filter((s) => s.status === 'PENDENTE' && (admin || s.solicitante.toUpperCase() === me)).length;
+      const ocup = scopeRuas.filter((r) => r.status === 'OCUPADA').length;
+      const rPct = scopeRuas.length ? Math.round((ocup / scopeRuas.length) * 100) : 0;
+
+      let txt = admin
+        ? `📦 *RESUMO EXECUTIVO STOQE PRO (DEP2)*\n`
+        : `📦 *RESUMO DO TURNO · ${state.user.usuario} (DEP2)*\n`;
+      txt += `📅 Atualizado: ${state.generatedAt || '-'}\n\n`;
+      txt += `✅ Acuracidade: *${((acc / tot) * 100).toFixed(1)}%* (${acc}/${scopeAn.length} materiais)\n`;
+      txt += `🔴 Faltas: *${fal}* | 🟠 Sobras/SSS: *${sob}*\n`;
+      txt += `🏭 Ocupação ${admin ? 'Ruas' : 'Minhas Ruas'}: *${rPct}%* (${ocup}/${scopeRuas.length} posições)\n`;
+      txt += `📋 Solicitações Pendentes: *${pend}*\n`;
+
+      if (admin) {
+        const top3 = scopeAn.filter((a) => a.status === 'FALTA').map((a) => ({ ...a, imp: getMatFinancialImpact(a).impact })).sort((a, b) => b.imp - a.imp).slice(0, 3);
+        if (top3.length) {
+          txt += `\n🎯 *Top 3 Faltas Críticas:*\n`;
+          top3.forEach((m, i) => { txt += `${i + 1}. ${m.material} (${m.dono}) — Dif: ${fmtNum(m.diferenca)} · ${fmtBRL(m.imp)}\n`; });
+        }
+      }
+      $('aiBriefText').value = txt;
+    }
 
     /* ================= TAB: LISTA DE SEPARACAO ================= */
     function runSepReport() {
@@ -2722,6 +3730,18 @@
         <div><strong>SOLICITACOES:</strong> ${fmtNum(state.solicitudes.length)} registros (${pend} pendentes)</div>
         <div><strong>HISTORICO_KPI:</strong> ${fmtNum(state.historicoKpi.length)} dias registrados</div>
       `;
+      const ov = $('accAdminOverview');
+      if (isAdmin()) {
+        ov.classList.remove('hidden');
+        const ruaRows = Object.entries(state.donoRua || {}).sort((a, b) => a[0].localeCompare(b[0]));
+        ov.innerHTML = `<div class="card-title" style="margin-bottom:10px;">Mapa de Responsáveis (DONO_RUA &amp; KITS_DONOS)</div>
+          <div class="split-grid">
+            <div class="table-wrap" style="max-height:280px;"><table><thead><tr><th>RUA</th><th>RESPONSÁVEL</th></tr></thead><tbody>${ruaRows.map(([r, d]) => `<tr><td><strong>Rua ${esc(r)}</strong></td><td>${esc(d)}</td></tr>`).join('')}</tbody></table></div>
+            <div class="table-wrap" style="max-height:280px;"><table><thead><tr><th>APLICAÇÃO / KIT</th><th>DONO</th><th>STATUS</th></tr></thead><tbody>${(state.kitsDonos || []).map((k) => `<tr><td><strong>${esc(k.aplicacao)}</strong></td><td>${esc(k.dono)}</td><td><span class="badge ${k.status.toUpperCase().includes('OBSOLETO') ? 'slate' : 'green'}">${esc(k.status)}</span></td></tr>`).join('')}</tbody></table></div>
+          </div>`;
+      } else {
+        ov.classList.add('hidden');
+      }
     }
 
     /* ================= EXPORT ================= */
@@ -2847,10 +3867,102 @@
     $('resAppFilter').onchange = (e) => { state.filters.resApp = e.target.value; renderCentral(); };
     $('resDonoFilter').onchange = (e) => { state.filters.resDono = e.target.value; renderCentral(); };
     $('resStatusFilter').onchange = (e) => { state.filters.resStatus = e.target.value; renderCentral(); };
+    $('resExecExportBtn').onclick = exportExecutiveReport;
+    $('histMetricSelect').onchange = () => renderCentral();
+    $('topDivTypeSelect').onchange = () => renderCentral();
+    setInterval(updatePageMetaAge, 60000);
     $('resClearBtn').onclick = () => { state.filters.resApp = ''; state.filters.resDono = ''; state.filters.resStatus = ''; $('resAppFilter').value = ''; $('resDonoFilter').value = ''; $('resStatusFilter').value = ''; renderCentral(); };
 
     $('conSearch').oninput = (e) => { state.filters.conSearch = e.target.value; state.filters.conPage = 1; renderConsultas(); };
     $('conAppFilter').onchange = (e) => { state.filters.conApp = e.target.value; state.filters.conPage = 1; renderConsultas(); };
+    $('almParityFilter').onchange = (e) => { state.filters.almParity = e.target.value; renderArmazem(); };
+    $('almNivelFilter').onchange = (e) => { state.filters.almNivel = e.target.value; renderArmazem(); };
+    $('almClearBtn').onclick = () => {
+      state.filters.almRua = ''; state.filters.almDono = ''; state.filters.almSearch = ''; state.filters.almTipo = '';
+      state.filters.almStatus = ''; state.filters.almParity = ''; state.filters.almNivel = '';
+      state.filters.almMine = false; state.filters.almDivOnly = false;
+      $('almSearch').value = ''; $('almDonoFilter').value = ''; $('almTipoFilter').value = ''; $('almStatusFilter').value = '';
+      $('almParityFilter').value = ''; $('almNivelFilter').value = '';
+      $('almMineRuasBtn').classList.remove('active'); $('almDivOnlyBtn').classList.remove('active');
+      renderArmazem();
+    };
+    $('aiOpenBtn').onclick = openAiModal;
+    $('aiCloseBtn').onclick = () => $('aiBackdrop').classList.add('hidden');
+    $('aiBackdrop').onclick = (e) => { if (e.target === $('aiBackdrop')) $('aiBackdrop').classList.add('hidden'); };
+    document.querySelectorAll('#aiTabsRow .filter-pill').forEach((b) => { b.onclick = () => switchAiTab(b.dataset.aitab); });
+    $('aiAskBtn').onclick = () => runAiQuery();
+    $('aiGeminiBtn').onclick = () => askGeminiServer();
+    $('aiQueryInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); runAiQuery(); } };
+    $('aiCopyBriefBtn').onclick = () => {
+      if (navigator.clipboard) navigator.clipboard.writeText($('aiBriefText').value).then(() => showToast('Resumo copiado!', 'ok'));
+    };
+    $('almDivOnlyBtn').onclick = () => { state.filters.almDivOnly = !state.filters.almDivOnly; $('almDivOnlyBtn').classList.toggle('active', state.filters.almDivOnly); renderArmazem(); };
+    function updateConAdvBadge() {
+      const f = state.filters;
+      const cnt = (f.conStatus ? 1 : 0) + (f.conApp ? 1 : 0) + (f.conDono ? 1 : 0) + (f.conRua ? 1 : 0) + (f.conMine ? 1 : 0) + (f.conBloqOnly ? 1 : 0) + (f.conSortKey ? 1 : 0);
+      const badge = $('conAdvCount');
+      if (badge) {
+        badge.textContent = cnt;
+        badge.classList.toggle('hidden', cnt === 0);
+      }
+    }
+    $('conAdvToggleBtn').onclick = () => {
+      const p = $('conAdvPanel');
+      const isHidden = p.classList.toggle('hidden');
+      $('conAdvToggleBtn').classList.toggle('active', !isHidden);
+    };
+    $('conClearSelBtn').onclick = () => {
+      state.filters.conSelected.clear();
+      const sa = $('conSelectAll');
+      if (sa) sa.checked = false;
+      document.querySelectorAll('.con-row-chk').forEach((c) => { c.checked = false; });
+      updateConSelBar();
+    };
+    $('conBloqOnlyBtn').onclick = () => { state.filters.conBloqOnly = !state.filters.conBloqOnly; $('conBloqOnlyBtn').classList.toggle('active', state.filters.conBloqOnly); state.filters.conPage = 1; renderConsultas(); };
+    $('conSelectAll').onchange = (e) => {
+      document.querySelectorAll('.con-row-chk').forEach((c) => {
+        c.checked = e.target.checked;
+        if (e.target.checked) state.filters.conSelected.add(c.value);
+        else state.filters.conSelected.delete(c.value);
+      });
+      updateConSelBar();
+    };
+    $('conSendSepBtn').onclick = () => {
+      if (!state.filters.conSelected.size) return;
+      $('sepInput').value = [...state.filters.conSelected].join('\n');
+      switchTab('sep');
+      runSepReport();
+    };
+    $('conExportSelBtn').onclick = () => {
+      const sel = state.filters.conSelected;
+      if (!sel.size) return;
+      exportRowsToXlsx(getConsultasFiltered().filter((r) => sel.has(r.material)).map((r) => ({ Material: r.material, Descricao: r.descricao, Posicao: r.posicao, QtddPos: r.qtddPos, Fisico: r.fisico, SAP: r.sap, Diferenca: r.diferenca, Dono: r.dono, Aplicacao: r.aplicacao, Status: r.status })), 'STOQE_Selecionados.xlsx');
+    };
+    $('conClearBtn').onclick = () => {
+      state.filters.conSearch = ''; state.filters.conStatus = ''; state.filters.conApp = ''; state.filters.conDono = '';
+      state.filters.conRua = ''; state.filters.conMine = false; state.filters.conSortKey = ''; state.filters.conSortDir = 1; state.filters.conPage = 1;
+      $('conSearch').value = ''; $('conAppFilter').value = ''; $('conDonoFilter').value = ''; $('conRuaFilter').value = ''; $('conSortSelect').value = '';
+      state.filters.conBloqOnly = false; $('conBloqOnlyBtn').classList.remove('active'); state.filters.conSelected.clear(); updateConSelBar();
+      $('conMineToggle').classList.remove('active');
+      document.querySelectorAll('#conStatusPills .filter-pill').forEach((x) => x.classList.toggle('active', x.dataset.status === ''));
+      renderConsultas();
+    };
+    $('kitDonoFilter').onchange = (e) => { state.filters.kitDono = e.target.value; renderKits(); };
+    $('kitStatusFilter').onchange = (e) => { state.filters.kitStatus = e.target.value; renderKits(); };
+    $('fichaKitPdfBtn').onclick = exportKitPdf;
+    $('sepUploadBtn').onclick = () => $('sepFileInput').click();
+    $('sepFileInput').onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const buf = await f.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }).filter((r) => String(r[0] || '').trim() !== '');
+        $('sepInput').value = rows.map((r) => r[1] !== '' && r[1] != null ? `${String(r[0]).trim()}\t${r[1]}` : String(r[0]).trim()).join('\n');
+        runSepReport();
+      } catch (err) { showToast('Erro ao ler Excel: ' + err.message, 'err'); }
+      finally { e.target.value = ''; }
+    };
     $('conDonoFilter').onchange = (e) => { state.filters.conDono = e.target.value; state.filters.conPage = 1; renderConsultas(); };
     $('conRuaFilter').onchange = (e) => { state.filters.conRua = e.target.value; state.filters.conPage = 1; renderConsultas(); };
     $('conSortSelect').onchange = (e) => {
