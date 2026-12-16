@@ -455,9 +455,87 @@
       .cmd-btn span:not(.kbd) { display: none; }
     }
 
+    #printReportContainer { display: none; }
     @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      .sidebar, .topbar, #sepInputCard, #sepFiltersBar, .no-print, .scroll-top-btn, .view-toggle { display: none !important; }
+      @page { size: A4 portrait; margin: 9mm 9mm 11mm 9mm; }
+      .sidebar, .topbar, #sepInputCard, #sepFiltersBar, .no-print, .scroll-top-btn, .view-toggle, .con-float-bar, .toast-wrap, .modal-backdrop, .drawer-backdrop { display: none !important; }
+      body.printing-custom #loginScreen,
+      body.printing-custom #appShell { display: none !important; }
+      body.printing-custom #printReportContainer {
+        display: block !important;
+        background: #fff !important;
+        color: #0f172a !important;
+        width: 100% !important;
+      }
+      .pr-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #0f2447;
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+      }
+      .pr-title { font-size: 15px; font-weight: 800; color: #0f2447; letter-spacing: 0.2px; }
+      .pr-sub { font-size: 10px; color: #475569; margin-top: 2px; }
+      .pr-meta { text-align: right; font-size: 9.5px; color: #334155; line-height: 1.35; }
+      table.pr-table { width: 100%; border-collapse: collapse; font-size: 9.2px; }
+      table.pr-table thead { display: table-header-group; }
+      table.pr-table tfoot { display: table-footer-group; }
+      table.pr-table tr { break-inside: avoid; page-break-inside: avoid; }
+      table.pr-table thead th {
+        position: static !important;
+        background: #0f2447 !important;
+        color: #ffffff !important;
+        border: 1px solid #1e293b !important;
+        padding: 5px 6px !important;
+        font-size: 8.8px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table.pr-table tbody td {
+        border: 1px solid #94a3b8 !important;
+        padding: 4px 6px !important;
+        font-size: 9px !important;
+        color: #0f172a !important;
+        vertical-align: middle;
+        line-height: 1.3;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table.pr-table tbody tr.pr-grp-even td { background: #ffffff !important; }
+      table.pr-table tbody tr.pr-grp-odd td { background: #f1f5f9 !important; }
+      table.pr-table tfoot td {
+        border: 1px solid #64748b !important;
+        background: #e2e8f0 !important;
+        font-weight: 800 !important;
+        padding: 5px 6px !important;
+        font-size: 9.5px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .pr-badge {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 8px;
+        font-weight: 800;
+        border: 1px solid #cbd5e1;
+      }
+      .pr-badge.green { background: #dcfce7 !important; color: #166534 !important; border-color: #86efac !important; }
+      .pr-badge.red { background: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important; }
+      .pr-badge.amber { background: #fef3c7 !important; color: #92400e !important; border-color: #fcd34d !important; }
+      .pr-badge.purple { background: #f3e8ff !important; color: #6b21a8 !important; border-color: #d8b4fe !important; }
+      .pr-footer-note {
+        margin-top: 8px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 8.5px;
+        color: #475569;
+        border-top: 1px solid #cbd5e1;
+        padding-top: 4px;
+      }
       body.view-cards .desktop-table { display: block !important; }
       body.view-cards .mobile-cards { display: none !important; }
       thead th { position: static !important; }
@@ -567,6 +645,7 @@
           </button>
           <button id="refreshBtn" class="btn btn-primary btn-sm" type="button">Atualizar</button>
           <button id="exportBtn" class="btn btn-outline btn-sm" type="button">Exportar</button>
+          <button id="printBtn" class="btn btn-outline btn-sm" type="button" title="Imprimir listagem completa (frente e verso)">🖨️ Imprimir</button>
           <button id="logoutBtn" class="btn btn-outline btn-sm" type="button">Sair</button>
         </div>
       </header>
@@ -1301,6 +1380,7 @@
 
   <button id="scrollTopBtn" class="scroll-top-btn hidden" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Topo</button>
   <div id="toastWrap" class="toast-wrap"></div>
+  <div id="printReportContainer"></div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzEZg8bWBsAFEs-G0lyzHHGcykK6k_ELmVEHUj0SkEy1xWjNJPs1zXqmEz-UFHsrws3/exec';
@@ -3753,6 +3833,103 @@
       XLSX.writeFile(wb, fileName);
       showToast('Arquivo Excel exportado.', 'ok');
     }
+    function getAlmExportPrintRows() {
+      const ruas = getAlmFilteredRuas();
+      const rows = [];
+      ruas.forEach((r) => {
+        const items = state.matByPos.get(r.posicao.toUpperCase()) || [];
+        items.forEach((it) => {
+          const mat = state.analisisByMat.get(it.material);
+          rows.push({
+            rua: r.rua || '',
+            material: it.material || '',
+            descricao: it.descricao || (mat ? mat.descricao : ''),
+            posicao: r.posicao || '',
+            fisico: mat ? mat.fisico : (it.qtdd || 0),
+            sap: mat ? mat.sap : 0,
+            diferenca: mat ? mat.diferenca : (it.qtdd || 0),
+            observacao: ''
+          });
+        });
+      });
+      rows.sort((a, b) => {
+        const cmpRua = a.rua.localeCompare(b.rua, 'pt-BR', { numeric: true });
+        if (cmpRua !== 0) return cmpRua;
+        const cmpPos = a.posicao.localeCompare(b.posicao, 'pt-BR', { numeric: true });
+        if (cmpPos !== 0) return cmpPos;
+        return a.material.localeCompare(b.material, 'pt-BR', { numeric: true });
+      });
+      return rows;
+    }
+
+    function exportAlmToXlsx() {
+      const rows = getAlmExportPrintRows();
+      if (!rows.length) { showToast('Não há materiais alocados para exportar.', 'err'); return; }
+      const headers = ['MATERIAL', 'DESCRICAO', 'POSICAO', 'FISICO', 'SAP', 'DIFERENCA', 'OBSERVACAO'];
+      const aoa = [headers];
+      rows.forEach((r) => {
+        aoa.push([r.material, r.descricao, r.posicao, r.fisico, r.sap, r.diferenca, '']);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const thinBorder = {
+        top: { style: 'thin', color: { rgb: '334155' } },
+        bottom: { style: 'thin', color: { rgb: '334155' } },
+        left: { style: 'thin', color: { rgb: '334155' } },
+        right: { style: 'thin', color: { rgb: '334155' } }
+      };
+
+      for (let c = 0; c < headers.length; c++) {
+        const ref = XLSX.utils.encode_cell({ r: 0, c });
+        if (ws[ref]) {
+          ws[ref].s = {
+            font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 11 },
+            fill: { fgColor: { rgb: '0F2447' } },
+            border: thinBorder,
+            alignment: { horizontal: c >= 3 && c <= 5 ? 'right' : (c === 2 ? 'center' : 'left'), vertical: 'center' }
+          };
+        }
+      }
+
+      let prevRua = null, grpParity = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const rObj = rows[i];
+        if (prevRua !== null && rObj.rua !== prevRua) grpParity = 1 - grpParity;
+        prevRua = rObj.rua;
+        const fillRgb = grpParity === 0 ? 'FFFFFF' : 'F1F5F9';
+        const rIdx = i + 1;
+        for (let c = 0; c < headers.length; c++) {
+          const ref = XLSX.utils.encode_cell({ r: rIdx, c });
+          if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+          if (c === 0 || c === 2) { ws[ref].t = 's'; ws[ref].z = '@'; }
+          ws[ref].s = {
+            font: { color: { rgb: '0F172A' }, sz: 10 },
+            fill: { fgColor: { rgb: fillRgb } },
+            border: thinBorder,
+            alignment: { horizontal: c === 2 ? 'center' : (c >= 3 && c <= 5 ? 'right' : 'left'), vertical: 'center' }
+          };
+        }
+      }
+
+      ws['!cols'] = [
+        { wch: 18 },
+        { wch: 44 },
+        { wch: 14 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 28 }
+      ];
+      ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: headers.length - 1 } }) };
+
+      const wb = XLSX.utils.book_new();
+      const sheetName = state.filters.almRua ? `Rua_${state.filters.almRua}` : 'Armazem_Ruas';
+      XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+      const fileName = state.filters.almRua ? `STOQE_Rua_${state.filters.almRua}.xlsx` : 'STOQE_Armazem_Ruas.xlsx';
+      XLSX.writeFile(wb, fileName);
+      showToast('Arquivo Excel exportado!', 'ok');
+    }
+
     function exportCurrentView() {
       if (state.activeTab === 'noe') {
         exportRowsToXlsx(getNaoEnderecadoList().map((a) => ({ Material: a.material, Descricao: a.descricao, Aplicacao: a.aplicacao, Responsavel: a.dono, SAP: a.sap, Fisico: a.fisico, Diferenca: a.diferenca })), 'STOQE_Nao_Enderecado.xlsx');
@@ -3763,10 +3940,232 @@
       } else if (state.activeTab === 'sep') {
         exportSepToXlsx();
       } else if (state.activeTab === 'alm') {
-        exportRowsToXlsx(getAlmFilteredRuas().map((r) => ({ Posicao: r.posicao, Rua: r.rua, Tipo: r.tipo, DonoRua: r.dono, Status: r.status })), 'STOQE_Ruas.xlsx');
+        exportAlmToXlsx();
       } else {
         exportRowsToXlsx(getConsultasFiltered().map((r) => ({ Material: r.material, Descricao: r.descricao, Posicao: r.posicao, QtddPosicao: r.qtddPos, FisicoTotal: r.fisico, SAP: r.sap, Diferenca: r.diferenca, Responsavel: r.dono, Aplicacao: r.aplicacao, Status: r.status })), 'STOQE_Consultas.xlsx');
       }
+    }
+
+    function getNaoEnderecadoFiltered() {
+      const base = getNaoEnderecadoList().map((a) => ({ ...a, valSap: getMatFinancialImpact(a).valLivre }));
+      const q = state.filters.noeSearch.toUpperCase();
+      const filtered = base.filter((a) => {
+        if (state.filters.noeMine && a.dono.toUpperCase() !== state.user.usuario.toUpperCase()) return false;
+        if (state.filters.noeApp && a.aplicacao !== state.filters.noeApp) return false;
+        if (state.filters.noeDono && a.dono !== state.filters.noeDono) return false;
+        if (q && !(a.material.toUpperCase().includes(q) || a.descricao.toUpperCase().includes(q) || a.aplicacao.toUpperCase().includes(q) || a.dono.toUpperCase().includes(q))) return false;
+        return true;
+      });
+      if (state.filters.noeSort === 'VAL_DESC') filtered.sort((a, b) => b.valSap - a.valSap);
+      else if (state.filters.noeSort === 'SAP_DESC') filtered.sort((a, b) => b.sap - a.sap);
+      else if (state.filters.noeSort === 'DONO_ASC') filtered.sort((a, b) => a.dono.localeCompare(b.dono, 'pt-BR'));
+      else filtered.sort((a, b) => a.material.localeCompare(b.material, 'pt-BR'));
+      return filtered;
+    }
+
+    function printBadgeHtml(st) {
+      if (st === 'ACURADO') return '<span class="pr-badge green">ACURADO</span>';
+      if (st === 'FALTA') return '<span class="pr-badge red">FALTA</span>';
+      if (st === 'SOBRA SSS') return '<span class="pr-badge purple">SOBRA SSS</span>';
+      return '<span class="pr-badge amber">' + esc(st || '-') + '</span>';
+    }
+
+    function printCurrentView() {
+      if (state.activeTab === 'sep') {
+        if (!state.filters.sepRows.length) {
+          showToast('Gere a Lista de Separação antes de imprimir.', 'err');
+          return;
+        }
+        window.print();
+        return;
+      }
+
+      const container = $('printReportContainer');
+      const nowStr = new Date().toLocaleString('pt-BR');
+      const userStr = state.user ? `${state.user.usuario} (${state.user.role})` : '-';
+      let title = 'Relatório STOQE PRO · DEP2';
+      let filterDesc = 'Todos os registros';
+      let tableHtml = '';
+
+      if (state.activeTab === 'noe') {
+        const rows = getNaoEnderecadoFiltered();
+        if (!rows.length) { showToast('Não há registros filtrados para imprimir.', 'err'); return; }
+        title = 'STOQE PRO · Materiais Não Endereçados (DEP2)';
+        const fParts = [];
+        if (state.filters.noeSearch) fParts.push('Busca: "' + state.filters.noeSearch + '"');
+        if (state.filters.noeApp) fParts.push('Aplicação: ' + state.filters.noeApp);
+        if (state.filters.noeDono) fParts.push('Dono: ' + state.filters.noeDono);
+        if (state.filters.noeMine) fParts.push('Apenas meus materiais');
+        filterDesc = (fParts.length ? fParts.join(' · ') + ' · ' : '') + `Total: ${fmtNum(rows.length)} materiais`;
+
+        const sumSap = rows.reduce((a, r) => a + (r.sap || 0), 0);
+        tableHtml = `<table class="pr-table">
+          <thead>
+            <tr>
+              <th style="width:28px;">#</th>
+              <th>Material</th>
+              <th>Descrição</th>
+              <th>Aplicação</th>
+              <th>Responsável</th>
+              <th class="num">SAP</th>
+              <th class="num">Físico</th>
+              <th class="num">Diferença</th>
+              <th style="width:110px;">Posição / Obs.</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, i) => `<tr class="${i % 2 === 0 ? 'pr-grp-even' : 'pr-grp-odd'}">
+              <td style="text-align:center;">${i + 1}</td>
+              <td class="mono"><strong>${esc(r.material)}</strong></td>
+              <td>${esc(r.descricao)}</td>
+              <td class="nw">${esc(r.aplicacao)}</td>
+              <td class="nw">${esc(r.dono)}</td>
+              <td class="num"><strong>${fmtNum(r.sap)}</strong></td>
+              <td class="num">${fmtNum(r.fisico)}</td>
+              <td class="num" style="font-weight:700; color:${r.diferenca < 0 ? '#991b1b' : '#166534'};">${fmtNum(r.diferenca)}</td>
+              <td></td>
+            </tr>`).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5" style="text-align:right;">TOTAL (${fmtNum(rows.length)} materiais):</td>
+              <td class="num">${fmtNum(sumSap)}</td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>`;
+      } else if (state.activeTab === 'alm') {
+        const rows = getAlmExportPrintRows();
+        if (!rows.length) { showToast('Não há materiais alocados para imprimir.', 'err'); return; }
+        const uniqMats = new Set(rows.map((r) => r.material)).size;
+        title = state.filters.almRua
+          ? `STOQE PRO · Conferência Rua ${state.filters.almRua} (DEP2)`
+          : 'STOQE PRO · Conferência Armazém e Ruas (DEP2)';
+        const fParts = [];
+        if (state.filters.almRua) fParts.push('Rua: ' + state.filters.almRua);
+        if (state.filters.almDono) fParts.push('Dono: ' + state.filters.almDono);
+        if (state.filters.almMine) fParts.push('Minhas Ruas');
+        if (state.filters.almTipo) fParts.push('Tipo: ' + state.filters.almTipo);
+        if (state.filters.almSearch) fParts.push('Busca: "' + state.filters.almSearch + '"');
+        if (state.filters.almDivOnly) fParts.push('Com divergência');
+        filterDesc = (fParts.length ? fParts.join(' · ') + ' · ' : 'Todas as ruas (ordenado de menor a maior) · ') + `${fmtNum(uniqMats)} materiais únicos · ${fmtNum(rows.length)} linhas`;
+
+        let prevRua = null, grp = 0;
+        tableHtml = `<table class="pr-table">
+          <thead>
+            <tr>
+              <th style="width:118px;">Material</th>
+              <th>Descrição</th>
+              <th style="width:74px; text-align:center;">Posição</th>
+              <th class="num" style="width:54px;">Físico</th>
+              <th class="num" style="width:54px;">SAP</th>
+              <th class="num" style="width:58px;">Diferença</th>
+              <th style="width:135px;">Observação</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r) => {
+              if (prevRua !== null && r.rua !== prevRua) grp = 1 - grp;
+              prevRua = r.rua;
+              const grpCls = grp === 0 ? 'pr-grp-even' : 'pr-grp-odd';
+              return `<tr class="${grpCls}">
+                <td class="mono"><strong>${esc(r.material)}</strong></td>
+                <td>${esc(r.descricao)}</td>
+                <td class="mono" style="text-align:center;"><strong>${esc(r.posicao)}</strong></td>
+                <td class="num">${fmtNum(r.fisico)}</td>
+                <td class="num">${fmtNum(r.sap)}</td>
+                <td class="num" style="font-weight:700; color:${r.diferenca < 0 ? '#991b1b' : r.diferenca > 0 ? '#92400e' : '#166534'};">${fmtNum(r.diferenca)}</td>
+                <td></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="7" style="text-align:left;">TOTAL GERAL: ${fmtNum(rows.length)} linhas · ${fmtNum(uniqMats)} materiais únicos</td>
+            </tr>
+          </tfoot>
+        </table>`;
+      } else {
+        // Default: Consultas (imprime TODOS os registros filtrados, ex: 196 de 196, ignorando paginação)
+        const rows = getConsultasFiltered();
+        if (!rows.length) { showToast('Não há registros filtrados para imprimir.', 'err'); return; }
+        const uniqMats = new Set(rows.map((r) => r.material)).size;
+        const sumPosQ = rows.reduce((a, r) => a + (r.qtddPos || 0), 0);
+
+        title = 'STOQE PRO · Relatório de Consultas e Posições (DEP2)';
+        const fParts = [];
+        if (state.filters.conSearch) fParts.push('Busca: "' + state.filters.conSearch + '"');
+        if (state.filters.conStatus) fParts.push('Status: ' + state.filters.conStatus);
+        if (state.filters.conApp) fParts.push('Aplicação: ' + state.filters.conApp);
+        if (state.filters.conDono) fParts.push('Dono: ' + state.filters.conDono);
+        if (state.filters.conRua) fParts.push('Rua: ' + state.filters.conRua);
+        if (state.filters.conMine) fParts.push('Apenas meus materiais');
+        if (state.filters.conBloqOnly) fParts.push('Somente Bloq/CQ');
+        filterDesc = (fParts.length ? fParts.join(' · ') + ' · ' : '') + `${fmtNum(uniqMats)} materiais únicos · ${fmtNum(rows.length)} linhas/posições`;
+
+        let prevMat = null, grp = 0;
+        tableHtml = `<table class="pr-table">
+          <thead>
+            <tr>
+              <th style="width:118px;">Material</th>
+              <th>Descrição</th>
+              <th style="width:72px; text-align:center;">Posição</th>
+              <th class="num" style="width:54px;">Físico</th>
+              <th class="num" style="width:54px;">SAP</th>
+              <th class="num" style="width:58px;">Diferença</th>
+              <th style="width:135px;">Observação</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r) => {
+              if (prevMat !== null && r.material !== prevMat) grp = 1 - grp;
+              prevMat = r.material;
+              const grpCls = grp === 0 ? 'pr-grp-even' : 'pr-grp-odd';
+              return `<tr class="${grpCls}">
+                <td class="mono"><strong>${esc(r.material)}</strong></td>
+                <td>${esc(r.descricao)}</td>
+                <td class="mono" style="text-align:center;"><strong>${esc(r.posicao)}</strong></td>
+                <td class="num">${fmtNum(r.fisico)}</td>
+                <td class="num">${fmtNum(r.sap)}</td>
+                <td class="num" style="font-weight:700; color:${r.diferenca < 0 ? '#991b1b' : r.diferenca > 0 ? '#92400e' : '#166534'};">${fmtNum(r.diferenca)}</td>
+                <td></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="7" style="text-align:left;">TOTAL GERAL: ${fmtNum(rows.length)} linhas · ${fmtNum(uniqMats)} materiais únicos</td>
+            </tr>
+          </tfoot>
+        </table>`;
+      }
+
+      container.innerHTML = `
+        <div class="pr-header">
+          <div>
+            <div class="pr-title">${esc(title)}</div>
+            <div class="pr-sub">${esc(filterDesc)}</div>
+          </div>
+          <div class="pr-meta">
+            <div><strong>Base SAP:</strong> ${esc(state.generatedAt || '-')}</div>
+            <div><strong>Impresso em:</strong> ${esc(nowStr)} · <strong>Usuário:</strong> ${esc(userStr)}</div>
+          </div>
+        </div>
+        ${tableHtml}
+        <div class="pr-footer-note">
+          <span>STOQE PRO v18.0 · Controle de Estoque DEP2 · Bematech Manaus</span>
+          <span>Dica para impressão frente e verso: selecione "Imprimir nos dois lados (virar na borda longa)" no diálogo de impressão.</span>
+        </div>
+      `;
+
+      document.body.classList.add('printing-custom');
+      const cleanupPrint = () => {
+        document.body.classList.remove('printing-custom');
+        container.innerHTML = '';
+        window.removeEventListener('afterprint', cleanupPrint);
+      };
+      window.addEventListener('afterprint', cleanupPrint);
+      setTimeout(() => window.print(), 60);
     }
 
     /* ================= EVENTS ================= */
@@ -3797,6 +4196,7 @@
       try { await loadAllData(); showToast('Dados atualizados.', 'ok'); } catch (err) { showToast(err.message, 'err'); } finally { $('refreshBtn').disabled = false; }
     };
     $('exportBtn').onclick = exportCurrentView;
+    $('printBtn').onclick = printCurrentView;
 
     $('rebuildAnalisisBtn').onclick = async () => {
       if (!(await openConfirm('Recalcular ANALISE_ESTOQUE', 'Isso vai recalcular ANALISE_ESTOQUE e atualizar HISTORICO_KPI agora.'))) return;
